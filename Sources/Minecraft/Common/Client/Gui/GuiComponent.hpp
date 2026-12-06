@@ -16,23 +16,21 @@ namespace MC3DSPluginFramework
         };
     }    // namespace UseScreen
 
-    namespace Unanalyzed
-    {
-        inline void setShaderColor(const Color &c)
-        {
-            reinterpret_cast<void (*)(u32, const Color &)>(0x1A9948)(0xB2DD40, c);
-        }
-
-    }    // namespace Unanalyzed
-
     class GuiComponent
     {
     public:
         struct Materials
         {
-            static inline MaterialPtr &ui_textured          = *(MaterialPtr *)0xABFC80;
-            static inline MaterialPtr &ui_fill_gradient     = *(MaterialPtr *)0xABFC98;
-            static inline MaterialPtr &ui_texture_and_color = *(MaterialPtr *)0xABFCA4;
+            static inline MaterialPtr *materials            = (MaterialPtr *)0xABFC80;
+            static inline MaterialPtr &ui_textured          = materials[0];
+            static inline MaterialPtr &ui_fill_gradient     = materials[2];
+            static inline MaterialPtr &ui_texture_and_color = materials[3];
+        };
+
+        struct Textures
+        {
+            static inline TexturePtr &textures_gui_gui         = *(TexturePtr *)0xABFCD4;
+            static inline TexturePtr &textures_gui_spritesheet = *(TexturePtr *)0xABFD34;
         };
 
         // FUN_0x1CA098
@@ -45,12 +43,20 @@ namespace MC3DSPluginFramework
         void outline(int x1, int y1, int x2, int y2, const Color &color, int offset);
         void drawCenteredString(Font *font, gstd::string str, int x, int y, const Color &color, bool unknown);
 
+        void blit(TexturePtr &texturePtr, int x, int y, int u, int v, int width, int height, int texWidth, int texHeight, MaterialPtr *materialPtr);
+
+        void rectUV(float x, float y, float w, float h, float u, float v, float uw, float vh, float texW, float texH);
+
+        static GuiComponent &getInstance();
+        MaterialPtr         &getMaterialPtr(int index);
+
         // Original Helpers
 
         void drawRect(int x, int y, int w, int h, const Color &color);
         void drawGradientRect(int x, int y, int w, int h, const Color &color1, const Color &color2);
 
     private:
+        static inline gstd::unique_ptr<GuiComponent> &mInstance = *(gstd::unique_ptr<GuiComponent> *)0xA3145C;
     };
 
 }    // namespace MC3DSPluginFramework

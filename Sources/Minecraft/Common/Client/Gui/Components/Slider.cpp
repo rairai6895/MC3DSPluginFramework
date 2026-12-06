@@ -1,14 +1,15 @@
 #include "Slider.hpp"
 #include "Minecraft/Common/Client/Game/MinecraftGame.hpp"
 #include "NinePatch.hpp"
+#include <cmath>
 
 namespace MC3DSPluginFramework
 {
     // FUN_0x6219B8
     void Slider::buildThumb()
     {
-        NinePatchFactory factory(mMinecraftGame->getTextures(), ResourceLocation("textures/gui/spritesheet", 0));
-        mThumb = factory.createSymmetrical(IntRectangle(64, 144, 8, 8), 2, 2, 8, 16);
+        NinePatchFactory builder(mMinecraftGame->getTextures(), ResourceLocation("textures/gui/spritesheet", 0));
+        mThumb = builder.createSymmetrical(IntRectangle(64, 144, 8, 8), 2, 2, 8, 16);
     }
 
     // FUN_0x621FC0
@@ -54,9 +55,9 @@ namespace MC3DSPluginFramework
 
     // FUN_0x6216B8
     // +0x28
-    bool Slider::onTouchDown(MinecraftGame *minecraftGame, int x, int y)
+    bool Slider::pointerPressed(MinecraftGame *minecraftGame, int x, int y)
     {
-        if (isInside(x, y))
+        if (pointInside(x, y))
             return mHold = true;
 
         return false;
@@ -64,7 +65,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x6216EC
     // +0x2C
-    bool Slider::onTouchRelease(MinecraftGame *minecraftGame, int x, int y)
+    bool Slider::pointerReleased(MinecraftGame *minecraftGame, int x, int y)
     {
         bool wasHold = mHold;
         mHold        = false;

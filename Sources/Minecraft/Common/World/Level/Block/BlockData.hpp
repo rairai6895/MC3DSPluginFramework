@@ -1,6 +1,7 @@
 #pragma once
 
-#include <types.h>
+#include "Minecraft/Common/CommonTypes.hpp"
+#include <algorithm>
 
 namespace MC3DSPluginFramework
 {
@@ -263,21 +264,98 @@ namespace MC3DSPluginFramework
         reserved6                     = 255,
     };
 
+    template <typename T>
+    struct TypeWrap
+    {
+        template <typename>
+        friend struct TypeWrap;
+
+        T value;
+
+        TypeWrap() {}
+
+        explicit TypeWrap(const T &v) :
+            value(v) {}
+
+        TypeWrap(const TypeWrap &other) :
+            value(other.value) {}
+
+        TypeWrap(TypeWrap &&other) :
+            value(std::move(other.value)) {}
+
+        template <typename U, typename = std::enable_if_t<std::is_convertible_v<U *, T *>>>
+        TypeWrap(TypeWrap<U> &&other) :
+            value(std::move(other.value)) {}
+
+        operator T &()
+        {
+            return value;
+        }
+
+        operator const T &() const
+        {
+            return value;
+        }
+
+        TypeWrap &operator=(const TypeWrap &rhs)
+        {
+            this->value = rhs.value;
+            return *this;
+        }
+
+        bool operator==(const TypeWrap &rhs) const
+        {
+            return value == rhs.value;
+        }
+
+        bool operator<(const TypeWrap &rhs) const
+        {
+            return value < rhs.value;
+        }
+    };
+
+    struct BlockID : public TypeWrap<u8>
+    {
+        static inline BlockID &AIR = *(BlockID *)0xA34724;
+
+        // FUN_0x629924
+        BlockID() {}
+
+        BlockID(u8 v) :
+            TypeWrap(v) {}
+    };
+
+    struct Brightness : public TypeWrap<u8>
+    {
+        Brightness() {}
+
+        Brightness(u8 v) :
+            TypeWrap(v) {}
+    };
+
     class BlockData
     {
     public:
-        BlockId blockId = *(BlockId *)0xA34724;
-        u8      dataId  = 0;
+        static inline BlockData &AIR = *(BlockData *)0xA34729;
 
-        BlockData() = default;
+        BlockID id;
+        DataID  data;
 
-        BlockData(BlockId id, u8 data) :
-            blockId(id), dataId(data) {}
+        BlockData() :
+            id(0), data(0) {};
+
+        explicit BlockData(BlockID id) :
+            id(id), data(0) {}
+
+        BlockData(BlockID id, DataID data) :
+            id(id), data(data) {}
 
         BlockData(const BlockData &other) :
-            blockId(other.blockId),
-            dataId(other.dataId)
+            id(other.id), data(other.data) {}
+
+        bool operator==(const BlockData &rhs) const
         {
+            return (this->id == rhs.id) && (this->data == rhs.data);
         }
 
     private:

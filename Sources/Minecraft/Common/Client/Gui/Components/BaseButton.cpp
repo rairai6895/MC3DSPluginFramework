@@ -1,24 +1,26 @@
 #include "BaseButton.hpp"
+#include "../../Locale/Language.hpp"
 #include "Minecraft/Common/Client/Game/MinecraftGame.hpp"
 #include "Minecraft/Common/Client/Gui/Screens/BaseScreen.hpp"
 #include "Minecraft/Common/Client/Locale/Language.hpp"
+#include "Minecraft/Common/Client/Renderer/Renderer/ShaderColor.hpp"
 
 namespace MC3DSPluginFramework
 {
     // 自作ラップ
     void BaseButton::init(MinecraftGame *minecraftGame, int id, bool visualPressOnDrag, const gstd::string &localizeKey)
     {
-        mUnk1                 = 0;
-        mLabelColor           = Color(0, 0, 0);
-        mPressedLabelColor    = Color(152, 152, 152);
-        mUnk4                 = Color(44, 44, 44);
-        mMinecraftGame        = minecraftGame;
-        mId                   = id;
-        mVisualPressOnDrag    = visualPressOnDrag;
-        mDragging             = false;
-        mUnk8                 = false;
-        mUnk9                 = 2;
-        mScreen_UnknownClass2 = nullptr;
+        mUnk1              = 0;
+        mLabelColor        = Color(0, 0, 0);
+        mPressedLabelColor = Color(152, 152, 152);
+        mUnk4              = Color(44, 44, 44);
+        mMinecraftGame     = minecraftGame;
+        mId                = id;
+        mVisualPressOnDrag = visualPressOnDrag;
+        mDragging          = false;
+        mUnk8              = false;
+        mUnk9              = 2;
+        mButtonHandler     = nullptr;
 
         if (localizeKey.empty())
         {
@@ -26,7 +28,7 @@ namespace MC3DSPluginFramework
             mLabelWidth = 0;
         }
         else
-            setLabel();
+            setMsg();
     }
 
     // FUN_0x5E6770
@@ -57,24 +59,24 @@ namespace MC3DSPluginFramework
         if (!mVisible)
             return;
 
-        Unanalyzed::setShaderColor(Color::WHITE);
+        ShaderColor::currentShaderColor.setColor(Color::WHITE);
 
         if (mSelected)
-            drawOutline(!mUnk1);
+            drawSelected(!mUnk1);
 
-        if (!mUnk1 || ((mDragging && (Unknown22(0), !mUnk1))))
+        if (!mUnk1 || ((mDragging && (drawPressed(0), !mUnk1))))
             renderBackground(minecraftGame, touchX, touchY);
 
-        drawLabel(touchX, touchY);
+        renderFace(touchX, touchY);
     }
 
     // FUN_0x5E6134
     // +0x28
-    bool BaseButton::onTouchDown(MinecraftGame *minecraftGame, int touchX, int touchY)
+    bool BaseButton::pointerPressed(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
-        if (mActive && isHovered(touchX, touchY))
+        if (mActive && clicked(touchX, touchY))
         {
-            setDragging(true);
+            setPressed(true);
             return true;
         }
 
@@ -83,80 +85,93 @@ namespace MC3DSPluginFramework
 
     // FUN_0x5E618C
     // +0x2C
-    bool BaseButton::onTouchRelease(MinecraftGame *minecraftGame, int touchX, int touchY)
+    bool BaseButton::pointerReleased(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
-        bool clicked = mDragging && isHovered(touchX, touchY);
-        stopDragging();
+        bool _clicked = mDragging && clicked(touchX, touchY);
+        released();
 
-        if (!clicked)
+        if (!_clicked)
             return false;
 
-        if (mScreen_UnknownClass2)
-            mScreen_UnknownClass2->Unknown1(*this);
+        if (mButtonHandler)
+            mButtonHandler->_buttonClicked(*this);
 
         return true;
     }
 
     // FUN_0x5E6074
     // +0x70
-    void BaseButton::Unknown22(int p1)
+    void BaseButton::drawPressed(int p1)
     {
         GuiComponent::outline(mX + 3, mY + 3, (mX + mWidth + p1 - 3), (mY + mHeight + p1 - 3), Color::WHITE, 1);
     }
 
     // FUN_0x5E62E4
     // +0x80
-    bool BaseButton::isHovered(int touchX, int touchY)
+    bool BaseButton::clicked(int touchX, int touchY)
     {
-        return mActive ? GuiElement::isInside(touchX, touchY) : false;
+        return mActive ? GuiElement::pointInside(touchX, touchY) : false;
     }
 
     // FUN_0x5E63E8
     // +0x84
-    void BaseButton::stopDragging()
+    void BaseButton::released()
     {
         mDragging = false;
     }
 
     // FUN_0x5E605C
     // +0x88
-    void BaseButton::toggleDragging()
+    void BaseButton::setPressed()
     {
         mDragging = !mDragging;
     }
 
     // FUN_0x5E6054
     // +0x8C
-    void BaseButton::setDragging(bool set)
+    void BaseButton::setPressed(bool set)
     {
         mDragging = set;
     }
 
     // FUN_0x5E60E4
     // +0x98
-    void BaseButton::setLabel()
+    void BaseButton::setMsg()
     {
-        mLabel      = Localization::get(mLocalizeKey, nullptr);
+        mLabel      = I18n::get(mLocalizeKey, nullptr);
         mLabelWidth = mMinecraftGame->getDefaultFont().getTextWidth(mLabel, false, 1.f);
     }
 
     // FUN_0x5E64DC
     // +0x9C
-    u8 BaseButton::Unknown31(int p1)
+    u8 BaseButton::getYImage(int p1)
     {
         return (mActive && p1) ? 2 : mActive;
     }
 
+    // FUN_0x5E63F4
     // +0xA0
     void BaseButton::renderBackground(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
-        reinterpret_cast<void (*)(BaseButton *, MinecraftGame *, int, int)>(0x5E63F4)(this, minecraftGame, touchX, touchY);
+        int yImage = getYImage(mSelected || isPressed(touchX, touchY));
+        int v      = yImage * 20 + 46;
+
+        blit(Textures::textures_gui_gui, mX, mY, 0, v, mWidth / 2, mHeight, 0, 0x14, nullptr);
+        blit(Textures::textures_gui_gui, mX + mWidth / 2, mY, 200 - mWidth / 2, v, mWidth / 2, mHeight, 0, 0x14, nullptr);
     }
 
     // +0xA4
-    void BaseButton::drawLabel(int touchX, int touchY)
+    void BaseButton::renderFace(int touchX, int touchY)
     {
         reinterpret_cast<void (*)(BaseButton *, int, int)>(0x5E5F1C)(this, touchX, touchY);
+    }
+
+    // FUN_0x74AB28
+    // +0x90
+    void BaseButton::handleLanguageChanged()
+    {
+        mLabel      = I18n::get(mLocalizeKey, nullptr);
+        mLabelWidth = mMinecraftGame->getDefaultFont().getTextWidth(mLabel, false, 1.f);
     }
 
 }    // namespace MC3DSPluginFramework

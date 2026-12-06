@@ -26,84 +26,84 @@ namespace MC3DSPluginFramework
 
     // FUN_0x56E314
     // +0x20
-    void Item::Unknown6()
+    void Item::setHandEquipped()
     {
         m0x21 = true;
     }
 
     // FUN_0x578EE8
     // +0x2C
-    void Item::setCantPlace(u8 set)
+    void Item::setRequiresWorldBuilder(u8 set)
     {
-        mCantPlace = set;
+        mRequiresWorldBuilder = set;
     }
 
     // FUN_0x56C348
     // +0x30
-    void Item::Unknown10(u8 set)
+    void Item::setExplodable(u8 set)
     {
-        m0x28 = set;
+        mExplodable = set;
     }
 
     // FUN_0x560B6C
     // +0x34
-    void Item::setGlint(bool set)
+    void Item::setIsGlint(bool set)
     {
         mGlint = set;
     }
 
     // FUN_0x56E448
     // +0x38
-    void Item::Unknown11(u8 set)
+    void Item::setShouldDespawn(u8 set)
     {
         m0x29 = set;
     }
 
     // FUN_0x71B478
     // +0x3C
-    int Item::Unknown12()
+    int Item::getBlockShape()
     {
         return -1;
     }
 
     // FUN_0x71B700
     // +0x44
-    int Item::Unknown14()
+    bool Item::canDestroySpecial(const Block &block)
     {
-        return 0;
+        return false;
     }
 
     // FUN_0x71B850
     // +0x48
-    int Item::Unknown15()
+    int Item::getLevelDataForAuxValue()
     {
         return 0;
     }
 
     // FUN_0x71B68C
     // +0x4C
-    u8 Item::Unknown16()
+    u8 Item::isStackedByData()
     {
         return m0x22;
     }
 
     // FUN_0x71B134
     // +0x50
-    u16 Item::getMaxDurability()
+    u16 Item::getMaxDamage() const
     {
-        return mMaxDurability;
+        return mMaxDamage;
     }
 
     // FUN_0x71B5D8
     // +0x54
-    int Item::Unknown18()
+    int Item::getAttackDamage()
     {
         return 0;
     }
 
     // FUN_0x71B5D0
     // +0x58
-    bool Item::Unknown19()
+    bool Item::isHandEquipped()
     {
         return m0x21;
     }
@@ -124,7 +124,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x71B128
     // +0x68
-    int Item::Unknown22()
+    int Item::isThrowable()
     {
         return 0;
     }
@@ -138,35 +138,35 @@ namespace MC3DSPluginFramework
 
     // FUN_0x71B48C
     // +0x70
-    bool Item::isTnt() const
+    bool Item::isDestructive() const
     {
         return false;
     }
 
     // FUN_0x71B6F0
     // +0x74
-    int Item::Unknown23()
+    int Item::isLiquidClipItem()
     {
         return 0;
     }
 
     // FUN_0x71B6F8
     // +0x78
-    int Item::Unknown24()
+    int Item::requiresInteract()
     {
         return 0;
     }
 
     // FUN_0x71B784
     // +0x80
-    int Item::Unknown26()
+    int Item::isValidRepairItem()
     {
         return 0;
     }
 
     // FUN_0x71B58C
     // +0x84
-    u16 Item::getEnchantValue() const
+    u16 Item::getEnchantSlot() const
     {
         bool isBook = ((mItemId == getInstance(ItemId::book)->mItemId) || (mItemId == getInstance(ItemId::enchanted_book)->mItemId));
         return isBook ? 32767 : 0;
@@ -174,42 +174,42 @@ namespace MC3DSPluginFramework
 
     // FUN_0x71B610
     // +0x88
-    bool Item::isBook() const
+    bool Item::getEnchantValue() const
     {
         return mItemId == getInstance(ItemId::book)->mItemId;
     }
 
     // FUN_0x71C114
     // +0x8C
-    int Item::Unknown27()
+    int Item::isComplex()
     {
         return 0;
     }
 
     // FUN_0x71B694
     // +0x98
-    int Item::Unknown30()
+    int Item::uniqueAuxValues()
     {
         return 0;
     }
 
     // FUN_0x71C0F4
     // +0x9C
-    Color Item::getColor()
+    Color Item::getColor(const ItemInstance &itemInstance)
     {
         return Color::WHITE;
     }
 
     // FUN_0x71B120
     // +0xA0
-    int Item::Unknown32()
+    int Item::isTintable()
     {
         return 0;
     }
 
     //  FUN_0x71C0EC
     // +0xA8
-    int Item::Unknown33()
+    int Item::dispense()
     {
         return 0;
     }
@@ -223,16 +223,30 @@ namespace MC3DSPluginFramework
 
     // FUN_0x71B480
     // +0xBC
-    int Item::Unknown36()
+    int Item::interactEnemy(Entity *, Entity *)
     {
         return 0;
     }
 
+    // FUN_0x71C11C
+    // +0xC0
+    bool Item::mineBlock(ItemInstance &itemInstance, BlockID id, int x, int y, int z, Entity *e)
+    {
+        Block *block = Block::mBlocks[id];
+
+        if (block && block->vFunc0x54())
+        {
+            itemInstance.hurtAndBreak(2, e);
+        }
+
+        return true;
+    }
+
     // FUN_0x71B798
     // +0xC4
-    gstd::string Item::getName()
+    gstd::string Item::buildDescriptionName()
     {
-        return Localization::get(getDescriptionId() + ".name");
+        return I18n::get(getDescriptionId() + ".name");
     }
 
     // FUN_0x71B684
@@ -244,35 +258,35 @@ namespace MC3DSPluginFramework
 
     // FUN_0x71B488
     // +0xD8
-    void Item::Unknown40()
+    void Item::vFunc0xD8(ItemInstance &instance, Level *level, LocalPlayer *player, int p3, int p4)
     {
         return;
     }
 
     // FUN_0x71B130
     // +0xDC
-    void Item::Unknown41()
+    void Item::vFunc0xDC()
     {
         return;
     }
 
     // FUN_0x71B5E8
     // +0xE0
-    int Item::Unknown42()
+    int Item::getCooldownType()
     {
         return -1;
     }
 
     // FUN_0x71B5E0
     // +0xE4
-    int Item::Unknown43()
+    int Item::getCooldownTime()
     {
         return 0;
     }
 
     // FUN_0x71B804
     // +0xEC
-    int Item::getAnimationFrameFor()
+    int Item::getAnimationFrameFor(Player *)
     {
         return 0;
     }
@@ -286,21 +300,21 @@ namespace MC3DSPluginFramework
 
     // FUN_0x71B5C8
     // +0xF8
-    int Item::Unknown48()
+    int Item::vFunc0xF8()
     {
         return 0;
     }
 
     // FUN_0x71B494
     // +0xFC
-    bool Item::Unknown49()
+    bool Item::vFunc0xFC()
     {
         return m0x1C;
     }
 
     // FUN_0x71B78C
     // +0x104
-    bool Item::calculatePlacement(const ItemInstance &, Entity *, const HitResult::BlockFace &, const BlockPos &)
+    bool Item::calculatePlacement(const ItemInstance &, Entity *, const BlockFace &, const BlockPos &)
     {
         return false;
     }

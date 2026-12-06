@@ -14,9 +14,9 @@ namespace MC3DSPluginFramework
 
         void                 render(MinecraftGame *minecraftGame, int touchX, int touchY) override;
         void                 Unknown6() override;
-        bool                 Unknown19() override;
+        bool                 hasFocus() override;
         int                  getHeight() override;
-        void                 drawOutline(int offset) override;
+        void                 drawSelected(int offset) override;
         void                 onSelectedChanged() override;
         virtual void         Unknown27() = delete;    // +0x90
         virtual gstd::string getLocalizedName(MinecraftGame *minecraftGame);

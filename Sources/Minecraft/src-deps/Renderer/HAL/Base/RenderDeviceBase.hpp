@@ -1,6 +1,6 @@
 #pragma once
 
-namespace MC3DSPluginFramework::HAL::Base
+namespace MC3DSPluginFramework::HAL
 {
     // "C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\src-deps\\Renderer\\HAL\\Base\\RenderDeviceBase.cpp"
     class RenderDeviceBase
@@ -13,4 +13,4 @@ namespace MC3DSPluginFramework::HAL::Base
 
     private:
     };
-}    // namespace MC3DSPluginFramework::HAL::Base
+}    // namespace MC3DSPluginFramework::HAL

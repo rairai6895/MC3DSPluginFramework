@@ -18,9 +18,27 @@ namespace MC3DSPluginFramework
         begin(1, maxVertices);
     }
 
+    void Tessellator::beginOverride()
+    {
+        begin(0);
+        mVoidBeginEnd = true;
+    }
+
     Mesh Tessellator::end(const char *debugName, bool temporary)
     {
         return reinterpret_cast<Mesh (*)(Tessellator *, const char *, bool)>(0x1B15BC)(this, debugName, temporary);
+    }
+
+    Mesh Tessellator::endOverride(const char *debugName, bool temporary)
+    {
+        mVoidBeginEnd = false;
+        return end(debugName, temporary);
+    }
+
+    void Tessellator::endOverrideAndDraw(MaterialPtr &mat, TexturePtr &tex)
+    {
+        mVoidBeginEnd = false;
+        draw(mat, tex);
     }
 
     void Tessellator::clear()
@@ -29,7 +47,7 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x1B1904
-    void Tessellator::draw(MaterialPtr &materialPtr)
+    void Tessellator::draw(MaterialPtr &mat)
     {
         if (!mTessellating || mVoidBeginEnd)
             return;
@@ -37,14 +55,14 @@ namespace MC3DSPluginFramework
         if (mVertexCount)
         {
             Mesh mesh = end("draw", true);
-            mesh.render(materialPtr, 0, 0);
+            mesh.render(mat, 0, 0);
         }
 
         clear();
     }
 
     // FUN_0x1B1984
-    void Tessellator::draw(MaterialPtr &materialPtr, TexturePtr &texturePtr)
+    void Tessellator::draw(MaterialPtr &mat, TexturePtr &tex)
     {
         if (!mTessellating || mVoidBeginEnd)
             return;
@@ -52,7 +70,22 @@ namespace MC3DSPluginFramework
         if (mVertexCount)
         {
             Mesh mesh = end("draw", true);
-            mesh.render(materialPtr, texturePtr, 0, 0);
+            mesh.render(mat, tex, 0, 0);
+        }
+
+        clear();
+    }
+
+    // FUN_0x1B1AA4
+    void Tessellator::draw(MaterialPtr &mat, TexturePtr &tex1, TexturePtr &tex2, TexturePtr &tex3)
+    {
+        if (!mTessellating || mVoidBeginEnd)
+            return;
+
+        if (mVertexCount)
+        {
+            Mesh mesh = end("draw", true);
+            mesh.render(mat, tex1, tex2, tex3, 0, 0);
         }
 
         clear();
@@ -71,9 +104,7 @@ namespace MC3DSPluginFramework
 
         mColor = r | (g << 8) | (b << 16) | (a << 24);
 
-        if (!(!m_pCurrentVertexField || ((m_iVertexFormat & iMask) != 0)))
-            LOG("Can't add Vertex Color at this point", !m_pCurrentVertexField || ((m_iVertexFormat & iMask) != 0), 0);
-
+        ASSERT(!m_pCurrentVertexField || ((m_iVertexFormat & iMask) != 0), "Can't add Vertex Color at this point");
         m_iVertexFormat |= iMask;
     }
 
@@ -103,9 +134,7 @@ namespace MC3DSPluginFramework
 
         mColor = c;
 
-        if (!(!m_pCurrentVertexField || ((m_iVertexFormat & iMask) != 0)))
-            LOG("Can't add Vertex Color at this point", !m_pCurrentVertexField || ((m_iVertexFormat & iMask) != 0), 0);
-
+        ASSERT(!m_pCurrentVertexField || ((m_iVertexFormat & iMask) != 0), "Can't add Vertex Color at this point");
         m_iVertexFormat |= iMask;
     }
 

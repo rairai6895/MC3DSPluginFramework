@@ -9,5 +9,7 @@ namespace MC3DSPluginFramework
     public:
     private:
         // 0x9A29B0
+
+        bool mTrialMode;    // +0x60
     };
 }    // namespace MC3DSPluginFramework

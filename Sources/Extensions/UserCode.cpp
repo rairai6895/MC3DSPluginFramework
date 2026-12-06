@@ -1,6 +1,8 @@
 #include "UserCode.hpp"
+#include "Minecraft/Common/Client/Player/LocalPlayer.hpp"
 #include "Minecraft/Common/World/Item/Crafting/Recipes.hpp"
 #include "Minecraft/Common/World/Item/Item.hpp"
+#include "Minecraft/Common/World/Item/ItemInstance.hpp"
 
 namespace MC3DSPluginFramework::UserCode
 {
@@ -33,6 +35,10 @@ namespace MC3DSPluginFramework::UserCode
             Brewing                = 6,
             Miscellaneous          = 7,
         };
+    }
+
+    void onLocalPlayerTick(LocalPlayer &self)
+    {
     }
 
 }    // namespace MC3DSPluginFramework::UserCode

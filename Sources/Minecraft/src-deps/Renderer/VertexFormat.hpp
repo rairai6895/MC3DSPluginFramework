@@ -17,6 +17,6 @@ namespace MC3DSPluginFramework
         }
 
     private:
-        gstd::type_unknown<8> todo;
+        unknown_t<8> todo;
     };
 }    // namespace MC3DSPluginFramework

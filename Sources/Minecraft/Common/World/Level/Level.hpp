@@ -1,15 +1,19 @@
 #pragma once
 
 #include "../../Util/Random.hpp"
-#include "../Entity/EntityUniqueID.hpp"
+#include "../Difficulty.hpp"
+#include "../Entity/Player/PlayerListEntry.hpp"
+#include "../Entity/UniqueID.hpp"
 #include "../Phys/HitResult.hpp"
 #include "Block/BlockData.hpp"
+#include "BossEventListener.hpp"
+#include "LevelData.hpp"
 #include "LevelListener.hpp"
 #include "Minecraft/Common/Platform/AppPlatformListener.hpp"
 #include "Minecraft/Helper/GameEnums.hpp"
 #include "Minecraft/Helper/Structs.hpp"
 #include "Minecraft/gstd/gstd.hpp"
-#include "Storage/GameRules.hpp"
+#include <functional>
 
 namespace MC3DSPluginFramework
 {
@@ -38,10 +42,14 @@ namespace MC3DSPluginFramework
         float             thunder;
     };
 
+    class Player;
     class Entity;
     class BlockSource;
-    class Player;
+    class Spawner;
     class Villages;
+    class MapItemSavedData;
+    class SoundEngine;
+    class LoopbackPacketSender;
 
     // 0x99E5D0
 
@@ -50,198 +58,236 @@ namespace MC3DSPluginFramework
     {
         USE_GAME_ALLOCATOR
     public:
-        struct AdventureSettings
-        {
-            bool mNoPvM;    // +0x0
-            bool mNoMvP;    // +0x1
-            bool mImmutableWorld;    // +0x2
-            bool m0x3;
-            bool m0x4;
-            bool m0x5;
-            bool m0x6;
-            bool m0x7;
-        };
-
-    public:
         u32           offset(u32 offset) const { return (u32)this + offset; }
         WeatherState *weather() const;
 
         // FUN_0x5D0F68
-        virtual ~Level();
+        ~Level() override;
 
+        // FUN_0x5C8760
+        // +0x8
+        void onSourceCreated(BlockSource &source) override;
+
+        // FUN_0x5C9370
+        // +0xC
+        void onSourceDestroyed(BlockSource &source) override;
+
+        // FUN_0x5CE734
+        // +0x2C
+        virtual Entity *addEntity(BlockSource &region, gstd::unique_ptr<Entity> e);
+
+        // FUN_0x5C8358
+        // +0x30
+        virtual Entity *addGlobalEntity(BlockSource &region, gstd::unique_ptr<Entity> e);
+
+        // FUN_0x5C9DD8
+        // +0x34
+        virtual Entity *addAutonomousEntity(BlockSource &region, gstd::unique_ptr<Entity> e);
+
+        // FUN_0x5CEF78
+        // +0x38
+        virtual void addPlayer(gstd::unique_ptr<Player> p);
+
+        // FUN_0x5C533C
+        // +0x3C
+        virtual gstd::unique_ptr<Entity> takeEntity(u64 ID);
+
+        // FUN_0x5C5A8C
+        // +0x40
+        virtual gstd::unique_ptr<Entity> borrowEntity(u64 ID, LevelChunk *lc);
+
+        // FUN_0x5C726C
+        // +0x44
+        virtual void onPlayerDeath(Player &p, const DamageSource &damageSource);
+
+        // FUN_0x5CDDE4
+        // +0x48
+        virtual void tick();
+
+        virtual void vFunc0x4C();
+        virtual void vFunc0x50();
+
+        // FUN_0x5C7620
+        // +0x54
+        virtual void setDifficulty(Difficulty difficulty);
+
+        // FUN_0x5C75A8
+        // +0x58
+        virtual void setCommandsEnabled(bool set);
+
+        // FUN_0x5C7020
+        // +0x5C
+        virtual void onNewChunkFor(Entity &e, LevelChunk &lc);
+
+        // FUN_0x5C6BB0
+        // +0x60
+        virtual void onChunkLoaded(LevelChunk &lc);
+
+        virtual void queueEntityRemoval(gstd::unique_ptr<Entity> e, bool discardingChunk);
+
+        // FUN_0x5CC038
+        // +0x68
+        virtual void removeEntityReferences(Entity &e, bool discardingChunk);
+
+        virtual void vFunc0x6C() = delete;
+        virtual int  vFunc0x70();
+        virtual int  vFunc0x74();
+        virtual int  vFunc0x78();
+
+    public:
+        void                                    setPacketSender(LoopbackPacketSender &packetSender);
+        void                                    setNetEventCallback(NetEventCallback &callback);
+        gstd::vector<gstd::unique_ptr<Player>> &getUsers();
+
+    public:
+        UniqueID                    getNewUniqueID();
+        RuntimeID                   getNextRuntimeID();
+        void                        addListener(LevelListener *listener);
+        void                        removeListener(LevelListener *listener);
+        void                        addBossListener(BossEventListener *listener);
+        void                        removeBossListener(BossEventListener *listener);
         void                       *getLevelStorage();
+        bool                        hasLevelStorage();
         GameRules                  &getGameRules();
-        int                        &seed();
-        BlockPos                   &spawnCoords();
+        AdventureSettings          &getAdventureSettings();
+        int                         getSeed() const;
+        void                        setSeed(int set);
+        const BlockPos             &getSpawnPos() const;
+        void                        setSpawnPos(const BlockPos &set);
         int                         getTime();
         void                        setTime(int set);
-        int                         getDifficulty() const;
+        Difficulty                  getDifficulty() const;
+        Spawner                    &getSpawner();
         HitResult                  &getHitResult();
         Dimension                  *getDimension(int id) const;
         Dimension                  *createDimension(int id);
-        Entity                     *fetchEntity(int unused, u64 ID, int p3) const;
+        Random                     &getRandom();
+        Entity                     *fetchEntity(u64 ID, bool getRemoved) const;
         void                        onReleaseChunk(LevelChunk &lc);
         void                        addTerrainParticle(const BlockPos &pos, BlockData block, const Vec3<float> &velocity, int unknown);
         void                       *addParticle(int id, const Vec3<float> &pos, const Vec3<float> &velocity, int data);
         void                        playSound(int id, const Vec3<float> &pos, int p3, int p4, int p5, int p6);
-        void                        queueEntityRemoval(gstd::unique_ptr<Entity> &&e, u32 unknown);
-        Entity                     *addEntity(BlockSource &region, gstd::unique_ptr<Entity> &&e);
-        Entity                     *addGlobalEntity(BlockSource &region, gstd::unique_ptr<Entity> &&e);
-        EntityUniqueID              getNewUniqueID();
-        EntityUniqueID              getNextRuntimeID();
-        Random                     &getRandom();
-        bool                        isClientSide();
         gstd::unique_ptr<Villages> &getVillages();
-        AdventureSettings          &getAdventureSettings();
+        bool                        isClientSide();
+        bool                        doesMapExist(UniqueID uuid);
+        MapItemSavedData           *getMapSavedData(UniqueID uuid);
+        MapItemSavedData           *createMapSavedData(UniqueID uuid);
+        MapItemSavedData           *_createMapSavedData(UniqueID uuid);
+        void                        deleteMapData();
+        void                        requestMapInfo(s64 mapId);
+        LocalPlayer                *getPrimaryLocalPlayer();
+        void                        forEachPlayer(std::function<bool(Player *)> callback);
+        void                        setFinishedInitializing();
+        void                        broadcastLevelEvent(int event, const Vec3<float> &pos, int data, Player *target);
+        void                        broadcastSoundEvent(BlockSource &region, char type, const Vec3<float> &pos, int data, int entityType, bool isBabyMob, bool isGlobal);
+        void                        playSynchronizedSound(BlockSource &region, char type, const Vec3<float> &pos, int data, int entityType, bool isBabyMob, bool isGlobal);
+        bool                        extinguishFire(BlockSource &region, const BlockPos &pos, BlockFace face);
+        void                        sendLevelEventPacket(BlockSource &region, int event, const Vec3<float> &pos, int data, Player *except);
 
     private:
-        gstd::vector<gstd::unique_ptr<Player>> mUnk1;    // +0xC
-        gstd::vector<Player *>                 mUnk2;    // +0x18
-        gstd::vector<gstd::type_unknown<>>     mUnk3;    // +0x24
-        gstd::vector<gstd::type_unknown<>>     mUnk4;    // +0x30
+        gstd::vector<gstd::unique_ptr<Player>> mPlayers;    // +0xC
+        gstd::vector<Player *>                 mActivePlayers;    // +0x18
+        gstd::vector<Player *>                 mSuspendedPlayers;    // +0x24
+        gstd::vector<unknown_t<>>              m0x30;    // +0x30
         SoundEngine                           *mSoundEngine;    // +0x3C
-        int                                    mUnk6;    // +0x40
-        int                                    mUnk7;    // +0x44
-        int                                    mUnk8;    // +0x48
-        int                                    mUnk9;    // +0x4C
-        int                                    mUnk10;    // +0x50
-        int                                    mUnk11;    // +0x54
+        int                                    m0x40;    // +0x40
+        int                                    m0x44;    // +0x44
+        UniqueID mLastUniqueID                 PACKED;    // +0x48
+        RuntimeID mLastRuntimeID               PACKED;    // +0x50
+        gstd::multimap<UniqueID, UniqueID>     mEntities;    // +0x58
+        gstd::vector<LevelListener *>          mListeners;    // +0x74
+        gstd::unique_ptr<unknown_t<>>          mLevelStorage;    // +0x80
+        gstd::unique_ptr<unknown_t<0x24>>      mSavedDataStorage;    // +0x84
+        LevelData                              mLevelData;    // +0x88
+        gstd::string                           m0x1AC;    // +0x1AC
+        gstd::set<BlockSource *>               mRegions;    // +0x1B0
+        void                                  *m0x1CC;    // +0x1CC
+        gstd::unique_ptr<Spawner>              mMobSpawner;    // +0x1D0
+        void                                  *m0x1D4;    // +0x1D4
+        void                                  *mBehaviorFactory;    // +0x1D8
+        void                                  *mBehaviorTreeGroup;    // +0x1DC
+        gstd::multimap<int, Dimension *>       mDimensions;    // +0x1E0　
+        void                                  *m0x1FC;    // +0x1FC
+        gstd::vector<BossEventListener *>      mBossEventListeners;    // +0x200
+        unknown_multimap_t                     m0x20C;    // +0x20C
 
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk12;    // +0x58
+    public:
+        gstd::multimap<UUID, PlayerListEntry> mPlayerList;    // +0x228 mPlayerList
 
-        gstd::vector<LevelListener *>              mListeners;    // +0x74
-        gstd::unique_ptr<gstd::type_unknown<>>     mLevelStorage;    // +0x80
-        gstd::unique_ptr<gstd::type_unknown<0x24>> mUnk13;    // +0x84
+    private:
+        LoopbackPacketSender                  *mLoopbackPacketSender;    // +0x244
+        HitResult                              mHitResult;    // +0x248
+        int                                    m0x26C;    // +0x26C
+        int                                    m0x270;    // +0x270
+        int                                    m0x274;    // +0x274
+        int                                    m0x278;    // +0x278
+        int                                    m0x27C;    // +0x27C
+        int                                    m0x280;    // +0x280
+        int                                    m0x284;    // +0x284
+        int                                    m0x288;    // +0x288
+        int                                    m0x28C;    // +0x28C
+        Random                                 mRandom;    // +0x290
+        Random                                 mRandom2;    // +0xC64
+        NetEventCallback                      *mNetEventCallback;    // +0x1638
+        gstd::vector<gstd::unique_ptr<Entity>> mPendingEntitiesToRemove;    // +0x163C
+        int                                    m0x1648;    // +0x1648
+        gstd::vector<unknown_t<>>              m0x164C;    // +0x164C
+        gstd::vector<unknown_t<>>              m0x1658;    // +0x1658
+        gstd::vector<unknown_t<>>              m0x1664;    // +0x1664
+        gstd::unique_ptr<Villages>             mVillages;    // +0x1670
+        bool                                   mIsClientSide;    // +0x1674
+        bool                                   mIsExporting;    // +0x1675
+        int                                    m0x1678;    // +0x1678
+        int                                    m0x167C;    // +0x167C
+        int                                    m0x1680;    // +0x1680
+        int                                    m0x1684;    // +0x1684
+        int                                    m0x1688;    // +0x1688
+        int                                    m0x168C;    // +0x168C
+        int                                    m0x1690;    // +0x1690
+        int                                    m0x1694;    // +0x1694
+        int                                    m0x1698;    // +0x1698
 
-        AdventureSettings mAdventureSettings;    // +0x88
-        GameRules         mGameRules;    // +0x90
+    public:
+        int m0x169C;    // +0x169C
 
-        // LevelData?
-        gstd::string              mLevelName;    // +0xAC
-        int                       mStorageVersion;    // +0xB0
-        int                       mUnk17;    // +0xB4
-        int                       mUnk18;    // +0xB8
-        int                       mUnk19;    // +0xBC
-        int                       mSeed;    // +0xC0
-        BlockPos                  mSpawnPos;    // +0xC4
-        int                       mUnk20;    // +0xD0
-        int                       mUnk21;    // +0xD4
-        BlockPos                  mUnk22;    // +0xD8
-        int                       mTime;    // +0xE4
-        int                       mUnk24;    // +0xE8
-        CompoundTag               mUnk25;    //+0xEC
-        CompoundTag               mUnk26;    //+0x10C
-        gstd::type_unknown<0x64> *mUnk27;    // +0x12C
-        int                       mUnk28;    // +0x130
-        int                       mUnk29;    // +0x134 0になると天気が切り替わる
-        int                       mUnk30;    // +0x138
-        int                       mUnk31;    // +0x13C
-        int                       mUnk32;    // +0x140
-        int                       mUnk33;    // +0x144
-        int                       mUnk34;    // +0x148
-        int                       mUnk35;    // +0x14C
-        int                       mGameMode;    // +0x150
-        int                       mDifficulty;    // +0x154
-        int                       mUnk36;    // +0x158
-        int                       mUnk37;    // +0x15C
-        int                       mUnk38;    // +0x160
-        int                       mUnk39;    // +0x164
-        int                       mUnk40;    // +0x168
-        int                       mUnk41;    // +0x16C
-        int                       mUnk42;    // +0x170
-        int                       mUnk43;    // +0x174
-        int                       mUnk44;    // +0x178
-        gstd::string              mUnk45;    // +0x17C
-        int                       mUnk46;    // +0x180
-        int                       mUnk47;    // +0x184
-        int                       mUnk48;    // +0x188
+    private:
+        int                                                          m0x16A0;    // +0x16A0
+        int                                                          m0x16A4;    // +0x16A4
+        int                                                          m0x16A8;    // +0x16A8
+        int                                                          m0x16AC;    // +0x16AC
+        gstd::string                                                 mSaveDataFolder;    // +0x16B0
+        gstd::vector<unknown_t<>>                                    m0x16B4;    // +0x16B4
+        int                                                          m0x16C0;    // +0x16C0
+        unknown_map_t                                                m0x16C4;    // +0x16C4
+        gstd::multimap<UniqueID, gstd::unique_ptr<MapItemSavedData>> mMapData;    // +0x16E0
 
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk49;    // +0x18C
+        u8    m0x16FC;    // +0x16FC
+        void *m0x1700;    // +0x1700
+        void *m0x1704;    // +0x1704
+        int   m0x1708;    // +0x1708
+        int   m0x170C;    // +0x170C
+        int   m0x1710;    // +0x1710
+        bool  mIsFinishedInitializing;    // +0x1714
+        int   m0x1718;    // +0x1718
+        int   m0x171C;    // +0x171C
+        int   m0x1720;    // +0x1720
+        int   m0x1724;    // +0x1724
+        int   m0x1728;    // +0x1728
+        int   m0x172C;    // +0x172C
+        int   m0x1730;    // +0x1730
+        int   m0x1734;    // +0x1734
 
-        int          mUnk50;    // +0x1A8
-        gstd::string mUnk51;    // +0x1AC
+    public:
+        int m0x1738;    // +0x1738
 
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk52;    // +0x1B0
-
-        void                       *mUnk53;    // +0x1CC
-        void                       *mUnk54;    // +0x1D0
-        void                       *mUnk55;    // +0x1D4
-        void                       *mUnk56;    // +0x1D8
-        void                       *mUnk57;    // +0x1DC
-        gstd::map<int, Dimension *> mDimensions;    // +0x1E0　
-        void                       *mUnk58;    // +0x1FC
-        gstd::vector<void *>        mUnk59;    // +0x200
-
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk60;    // +0x20C
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk61;    // +0x228
-
-        void *mUnk62;    // +0x244 mLoopbackPacketSender?
-
-        HitResult                          mHitResult;    // +0x248
-        int                                mUnk66;    // +0x26C
-        int                                mUnk67;    // +0x270
-        int                                mUnk68;    // +0x274
-        int                                mUnk69;    // +0x278
-        int                                mUnk70;    // +0x27C
-        int                                mUnk71;    // +0x280
-        int                                mUnk72;    // +0x284
-        int                                mUnk73;    // +0x288
-        int                                mUnk74;    // +0x28C
-        Random                             mRandom;    // +0x290
-        Random                             mRandom2;    // +0xC64
-        gstd::type_unknown<0xE8>          *mUnk75;    // +0x1638
-        gstd::vector<gstd::type_unknown<>> mUnk76;    // +0x163C
-        int                                mUnk77;    // +0x1648
-        gstd::vector<gstd::type_unknown<>> mUnk78;    // +0x164C
-        gstd::vector<gstd::type_unknown<>> mUnk79;    // +0x1658
-        gstd::vector<gstd::type_unknown<>> mUnk80;    // +0x1664
-        gstd::unique_ptr<Villages>         mVillages;    // +0x1670
-        bool                               mIsClientSide;    // +0x1674
-        bool                               mIsExporting;    // +0x1675
-        int                                mUnk82;    // +0x1678
-        int                                mUnk83;    // +0x167C
-        int                                mUnk84;    // +0x1680
-        int                                mUnk85;    // +0x1684
-        int                                mUnk86;    // +0x1688
-        int                                mUnk87;    // +0x168C
-        int                                mUnk88;    // +0x1690
-        int                                mUnk89;    // +0x1694
-        int                                mUnk90;    // +0x1698
-        int                                mUnk91;    // +0x169C
-        int                                mUnk92;    // +0x16A0
-        int                                mUnk93;    // +0x16A4
-        int                                mUnk94;    // +0x16A8
-        int                                mUnk95;    // +0x16AC
-        gstd::string                       mSaveDataFolder;    // +0x16B0
-        gstd::vector<gstd::type_unknown<>> mUnk96;    // +0x16B4
-        int                                mUnk97;    // +0x16C0
-
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk98;    // +0x16C4
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk99;    // +0x16E0
-
-        u8    mUnk100;    // +0x16FC
-        void *mUnk101;    // +0x1700
-        void *mUnk102;    // +0x1704
-        int   mUnk103;    // +0x1708
-        int   mUnk104;    // +0x170C
-        int   mUnk105;    // +0x1710
-        u8    mUnk106;    // +0x1714
-        int   mUnk107;    // +0x1718
-        int   mUnk108;    // +0x171C
-        int   mUnk109;    // +0x1720
-        int   mUnk110;    // +0x1724
-        int   mUnk111;    // +0x1728
-        int   mUnk112;    // +0x172C
-        int   mUnk113;    // +0x1730
-        int   mUnk114;    // +0x1734
-        int   mUnk115;    // +0x1738
-        int   mUnk116;    // +0x173C
+    private:
+        int m0x173C;    // +0x173C
 
         // ResourceLoader型で扱ってるかも？
-        void                     *mUnk117;    // +0x1740
-        ResourcePackManager      *mResourcePackManager;    // +0x1744
-        gstd::type_unknown<0x24> *mUnk118;    // +0x1748
+        void                *m0x1740;    // +0x1740
+        ResourcePackManager *mResourcePackManager;    // +0x1744
+        unknown_t<0x24>     *m0x1748;    // +0x1748
 
-        gstd::map<gstd::string, gstd::type_unknown<0x10> *> mUnk119;    // +0x174C
+        gstd::map<gstd::string, unknown_t<0x10> *> m0x174C;    // +0x174C
     };
 }    // namespace MC3DSPluginFramework

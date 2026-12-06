@@ -26,7 +26,7 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x71435C
-        bool isEffected(const Effect &effect) const
+        bool hasEffect(const Effect &effect) const
         {
             return getEffectInstance(effect);
         }
@@ -35,6 +35,12 @@ namespace MC3DSPluginFramework
         int getHealth()
         {
             return getAttributeInstance(Attribute::Health).getCurrentValue();
+        }
+
+        // FUN_0x7139FC
+        int getMaxHealth()
+        {
+            return getAttributeInstance(Attribute::Health).getMaxValue();
         }
 
         bool isMoving() const
@@ -83,7 +89,8 @@ namespace MC3DSPluginFramework
         ~Mob() override;
 
         // FUN_0x714074
-        void vFunc0x50() override;
+        // +0x50
+        float getInterpolatedRidingOffset(float) override;
 
         // FUN_0x3F6348
         // +0x64
@@ -109,13 +116,15 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x5EA920
-        void vFunc0x100() override
+        // +0x100
+        void playerTouch(Player *player) override
         {
-            m0xDF8 = 1;
+            mPersistent = true;
         }
 
         // FUN_0x713824
-        void vFunc0x110() override;
+        // +0x110
+        bool isImmobile() override;
 
         // FUN_0x4E3008
         int vFunc0x118() override;
@@ -165,7 +174,7 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x714370
-        void vFunc0x228() override;
+        int vFunc0x228() override;
 
         // FUN_0x4E376C
         void vFunc0x244() override;
@@ -180,13 +189,13 @@ namespace MC3DSPluginFramework
         void vFunc0x298() override;
 
         // FUN_0x4EBAC8
-        void damage(const DamageSource &source, int value, int p3, int p4) override;
+        bool hurt(const DamageSource &source, int damage) override;
 
         // FUN_0x4EA39C
-        void vFunc0x2A8() override;
+        void readAdditionalSaveData(CompoundTag *tag) override;
 
         // FUN_0x4E9760
-        void vFunc0x2AC() override;
+        void addAdditionalSaveData(CompoundTag *tag) override;
 
         // FUN_0x4E5CBC
         void vFunc0x2B0() override;
@@ -301,7 +310,7 @@ namespace MC3DSPluginFramework
         // FUN_0x713DEC
         virtual bool vFunc0x35C()
         {
-            return m0xDF8 == 0;
+            return mPersistent == 0;
         }
 
         // FUN_0x4E576C
@@ -315,7 +324,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x713E38
         // +0x368
-        virtual ItemInstance &getMainhandItem()
+        virtual ItemInstance &getCarriedItem()
         {
             return mMainhandItemInstance;
         }
@@ -420,7 +429,8 @@ namespace MC3DSPluginFramework
         virtual void vFunc0x3CC();
 
         // FUN_0x4E5728
-        virtual void vFunc0x3D0();
+        // +0x3D0
+        virtual int getArmorValue();
 
         // FUN_0x7140F0
         virtual void vFunc0x3D4();
@@ -528,7 +538,7 @@ namespace MC3DSPluginFramework
                 return true;
             }
 
-            ItemInstance &mainhand = getMainhandItem();
+            ItemInstance &mainhand = getCarriedItem();
 
             if (!mainhand.isNull() && mainhand.isType(Item::totem))
             {
@@ -563,7 +573,7 @@ namespace MC3DSPluginFramework
         // FUN_0x4E7E98
         virtual void vFunc0x43C()
         {
-            m0xDF8 == 0;
+            mPersistent == 0;
         }
 
         // FUN_0x4E5DE4

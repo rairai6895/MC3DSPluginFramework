@@ -11,8 +11,7 @@ namespace MC3DSPluginFramework::Util
     public:
         Singleton()
         {
-            if (mInstance)
-                LOG("You attempted to create a singleton where one already exists", , 0);
+            ASSERT(mInstance, "You attempted to create a singleton where one already exists");
         }
 
         static bool createInstance()
@@ -41,9 +40,7 @@ namespace MC3DSPluginFramework::Util
 
         static T &getInstance()
         {
-            if (!mInstance)
-                LOG("The singleton instance doesn't exist", , 0);
-
+            ASSERT(mInstance, "The singleton instance doesn't exist");
             return *mInstance;
         }
 

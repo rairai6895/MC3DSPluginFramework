@@ -13,12 +13,8 @@ namespace MC3DSPluginFramework::Util
     public:
         void *operator new(size_t size)
         {
-            if (gstd::this_thread::get_id() != gMainThread)
-                LOG("This code should only be executed on the main thread", std::this_thread::get_id() == gMainThread, 0);
-
-            if (size != mAllocator.BLOCK_SIZE)
-                LOG("Wrong allocation size!", size == mAllocator.BLOCK_SIZE, 0);
-
+            ASSERT_MAIN_THREAD;
+            ASSERT(size == mAllocator.BLOCK_SIZE, "Wrong allocation size!");
             return mAllocator.alloc();
         }
 
@@ -29,17 +25,13 @@ namespace MC3DSPluginFramework::Util
 
         T *operator->()
         {
-            if (!mPtr)
-                LOG("Cannot dereference an empty pointer", mPtr, 0);
-
+            ASSERT(mPtr, "Cannot dereference an empty pointer");
             return mPtr;
         }
 
         T &operator*()
         {
-            if (!mPtr)
-                LOG("Cannot dereference an empty pointer", mPtr, 0);
-
+            ASSERT(mPtr, "Cannot dereference an empty pointer");
             return *mPtr;
         }
 

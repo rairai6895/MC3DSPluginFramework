@@ -12,9 +12,7 @@ namespace MC3DSPluginFramework
         // FUN_0x635B04
         static u8 fromByte(u8 ID)
         {
-            if (!(ID >= 0 && ID <= 0xF))
-                LOG("Invalid color ID", ID >= 0 && ID <= 0xF, 0);
-
+            ASSERT(ID >= 0 && ID <= 0xF, "Invalid color ID");
             return ID;
         }
 

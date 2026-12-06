@@ -3,6 +3,7 @@
 #include "Minecraft/Common/Logger.hpp"
 #include "Minecraft/Common/NBT/CompoundTag.hpp"
 #include "Minecraft/gstd/gstd.hpp"
+#include "Minecraft/gstd/gstd_multimap.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -17,35 +18,27 @@ namespace MC3DSPluginFramework
         // FUN_0x729F24
         float getFloat()
         {
-            if (!(mType == Type::Float))
-                LOG("Type mismatch", mType == Type::Float, 0);
-
+            ASSERT(mType == Type::Float, "Type mismatch");
             return mFValue;
         }
 
         void setFloat(float set)
         {
-            if (!(mType == Type::Float))
-                LOG("Type mismatch", mType == Type::Float, 0);
-
+            ASSERT(mType == Type::Float, "Type mismatch");
             mFValue = set;
         }
 
         // FUN_0x729EA8
         bool getBool()
         {
-            if (!(mType == Type::Bool))
-                LOG("Type mismatch", mType == Type::Bool, 0);
-
+            ASSERT(mType == Type::Bool, "Type mismatch");
             return mBValue;
         }
 
         // FUN_0x629014
         void setBool(bool set)
         {
-            if (!(mType == Type::Bool))
-                LOG("Type mismatch", mType == Type::Bool, 0);
-
+            ASSERT(mType == Type::Bool, "Type mismatch");
             mBValue = set;
         }
 
@@ -74,6 +67,9 @@ namespace MC3DSPluginFramework
         static inline const gstd::string &NOCLIP       = *(gstd::string *)0xA33AF8;
 
     public:
+        // FUN_0x665F4C
+        Abilities();
+
         Ability &getAbility(gstd::string ability);
         bool     getBool(gstd::string ability);
         void     setBool(gstd::string ability, bool set);
@@ -88,7 +84,7 @@ namespace MC3DSPluginFramework
         void putPermissionsLevel(u8 *permissionsLevel, CompoundTag &tag);
 
     private:
-        u8                              *mPermissionsLevel;
-        gstd::map<gstd::string, Ability> mAbilities;
+        u8                                   *mPermissionsLevel;
+        gstd::multimap<gstd::string, Ability> mAbilities;
     };
 }    // namespace MC3DSPluginFramework

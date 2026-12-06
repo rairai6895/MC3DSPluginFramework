@@ -10,14 +10,14 @@ namespace MC3DSPluginFramework
     public:
         virtual ~Recipe() = default;
 
-        u16                                   mCategory;    // +0x4
-        u16                                   mPos;    // +0x6
-        gstd::map<int, gstd::type_unknown<8>> m0x8;
-        int                                   m0x24;
-        int                                   m0x28;
-        int                                   m0x2C;
-        int                                   m0x30;
-        int                                   m0x34;
+        u16                          mCategory;    // +0x4
+        u16                          mPos;    // +0x6
+        gstd::map<int, unknown_t<8>> m0x8;
+        int                          m0x24;
+        int                          m0x28;
+        int                          m0x2C;
+        int                          m0x30;
+        int                          m0x34;
     };
 
     /*

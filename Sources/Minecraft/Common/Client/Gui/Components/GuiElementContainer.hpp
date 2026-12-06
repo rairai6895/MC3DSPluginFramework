@@ -19,15 +19,15 @@ namespace MC3DSPluginFramework
         void         render(MinecraftGame *minecraftGame, int touchX, int touchY) override;
         void         Unknown5(MinecraftGame *minecraftGame, int touchX, int touchY) override;
         void         Unknown6() override;
-        bool         onTouchDown(MinecraftGame *minecraftGame, int touchX, int touchY) override;
-        bool         onTouchRelease(MinecraftGame *minecraftGame, int touchX, int touchY) override;
-        void         Unknown9(MinecraftGame *minecraftGame, int touchX, int touchY) override;
-        void         Unknown10(MinecraftGame *minecraftGame, int x, int y) override;
-        void         Unknown12(MinecraftGame *minecraftGame, int p2) override;
-        void         Unknown13(MinecraftGame *minecraftGame, int x, int y) override;
-        bool         onBack(MinecraftGame *minecraftGame, int p2) override;
-        bool         Unknown17() override;
-        bool         Unknown25() override;
+        bool         pointerPressed(MinecraftGame *minecraftGame, int touchX, int touchY) override;
+        bool         pointerReleased(MinecraftGame *minecraftGame, int touchX, int touchY) override;
+        void         focusedMouseClicked(MinecraftGame *minecraftGame, int touchX, int touchY) override;
+        void         focusedMouseReleased(MinecraftGame *minecraftGame, int x, int y) override;
+        void         handleButtonRelease(MinecraftGame *minecraftGame, int p2) override;
+        void         handleTextChar(MinecraftGame *minecraftGame, const gstd::string &p1, bool p2) override;
+        bool         backPressed(MinecraftGame *minecraftGame, int p2) override;
+        bool         suppressOtherGUI() override;
+        bool         hasChildren() override;
         virtual void addChild(BoxedPtr::Shared<GuiElement> element, bool p2);
         virtual void addChild(GuiElement *element, bool p2);
         virtual void Unknown26() = delete;    // +0x88

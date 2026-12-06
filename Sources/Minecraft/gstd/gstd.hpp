@@ -1,12 +1,11 @@
 #pragma once
 
+#include "Minecraft/Common/CommonTypes.hpp"
 #include "gstd_alloc.hpp"
 #include "gstd_map.hpp"
-#include "gstd_reference_ptr.hpp"
+#include "gstd_set.hpp"
 #include "gstd_string.hpp"
-#include "gstd_temporary_ptr.hpp"
 #include "gstd_thread.hpp"
-#include "gstd_type_unknown.hpp"
 #include "gstd_unique_ptr.hpp"
 #include "gstd_vector.hpp"
 #include <3ds.h>
@@ -27,17 +26,7 @@ namespace MC3DSPluginFramework::gstd
         return ((u32)memory >= 0x30000000 && (u32)memory <= 0x3697F000);
     }
 
-    inline void *memcpy(void *dest, const void *src, size_t size)
-    {
-        return reinterpret_cast<void *(*)(void *, const void *, size_t)>(0x12CE5C)(dest, src, size);
-    }
-
-    inline void *fast_memcpy(void *dest, const void *src, size_t size)
-    {
-        return reinterpret_cast<void *(*)(void *, const void *, size_t)>(0x3001D0)(dest, src, size);
-    }
-
-    inline char *fast_strcpy(char *dest, const char *src)
+    inline char *strcpy(char *dest, const char *src)
     {
         return reinterpret_cast<char *(*)(char *, const char *)>(0x2FE9F8)(dest, src);
     }
@@ -82,11 +71,6 @@ namespace MC3DSPluginFramework::gstd
         reinterpret_cast<void (*)(time_t *)>(0x118F7C)(time);
     }
 
-    inline gstd::string to_string(float value)
-    {
-        return reinterpret_cast<gstd::string (*)(float)>(0x11DA74)(value);
-    }
-
     inline float truncf(float value)
     {
         return reinterpret_cast<float (*)(float)>(0x74F240)(value);
@@ -99,7 +83,7 @@ namespace MC3DSPluginFramework::gstd
             return nullptr;
 
         char *result = reinterpret_cast<char *>(malloc(strlen(src) + 1));
-        fast_strcpy(result, src);
+        strcpy(result, src);
 
         return result;
     }

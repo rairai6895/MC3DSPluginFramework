@@ -33,8 +33,7 @@ namespace MC3DSPluginFramework
         if (index == 2)
             return z;
 
-        LOG("Invalid index for Vec3, valid is [0,2]", false, 0);
-
+        ASSERT_FALSE("Invalid index for Vec3, valid is [0,2]");
         return x;
     }
 
@@ -49,8 +48,7 @@ namespace MC3DSPluginFramework
         if (index == 2)
             return z;
 
-        LOG("Invalid index for Vec3, valid is [0,2]", false, 0);
-
+        ASSERT_FALSE("Invalid index for Vec3, valid is [0,2]");
         return x;
     }
 

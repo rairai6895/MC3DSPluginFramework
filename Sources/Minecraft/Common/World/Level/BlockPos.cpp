@@ -1,66 +1,25 @@
 #include "BlockPos.hpp"
-#include "Minecraft/gstd/gstd.hpp"
+#include "../Phys/HitResult.hpp"
+#include "../Phys/Vec3.hpp"
 
 namespace MC3DSPluginFramework
 {
-    void BlockPos::_init(int x, int y, int z)
-    {
-        this->x = x;
-        this->y = y;
-        this->z = z;
-    }
-
-    BlockPos::BlockPos()
-    {
-        _init(0, 0, 0);
-    }
-
-    BlockPos::BlockPos(int x, int y, int z)
-    {
-        _init(x, y, z);
-    }
-
-    // FUN_0x64AAB8
-    BlockPos::BlockPos(float x, float y, float z)
-    {
-        _init(gstd::truncf(x), gstd::truncf(y), gstd::truncf(z));
-    }
-
     // FUN_0x64A984
     BlockPos::BlockPos(const Vec3<float> &pos)
     {
         _init(gstd::truncf(pos.x), gstd::truncf(pos.y), gstd::truncf(pos.z));
     }
 
-    const int &BlockPos::operator[](int index) const
+    // FUN_0x731A80
+    BlockPos BlockPos::neighbor(BlockFace face) const
     {
-        if (index == 0)
-            return x;
-
-        if (index == 1)
-            return y;
-
-        if (index == 2)
-            return z;
-
-        LOG("Invalid index for BlockPos, valid is [0,2]", false, 0);
-
-        return x;
+        BlockPos &offset = reinterpret_cast<BlockPos *>(0xB0B950)[face];
+        return *this + offset;
     }
 
-    int &BlockPos::operator[](int index)
+    // FUN_0x731A58
+    Vec3<float> BlockPos::center() const
     {
-        if (index == 0)
-            return x;
-
-        if (index == 1)
-            return y;
-
-        if (index == 2)
-            return z;
-
-        LOG("Invalid index for BlockPos, valid is [0,2]", false, 0);
-
-        return x;
+        return Vec3<float>(x + 0.5f, y + 0.5f, z + 0.5f);
     }
 }    // namespace MC3DSPluginFramework

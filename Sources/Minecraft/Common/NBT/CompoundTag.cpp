@@ -27,7 +27,7 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x6A1194
-    int64_t CompoundTag::getInt64(const gstd::string &name) const
+    s64 CompoundTag::getInt64(const gstd::string &name) const
     {
         return contains(name, Type::Int64) ? reinterpret_cast<Int64Tag *>(get(name))->mValue : 0;
     }
@@ -65,9 +65,7 @@ namespace MC3DSPluginFramework
 
         Tag *tag = get(name);
 
-        if (!tag)
-            LOG("Not found anyway?", tag, 0);
-
+        ASSERT(tag, "Not found anyway?");
         return reinterpret_cast<CompoundTag *>(tag);
     }
 

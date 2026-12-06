@@ -44,6 +44,11 @@ namespace MC3DSPluginFramework
         virtual void            Unknown3() = delete;    // +0x18
         virtual MessageMaterial getMessageMaterial(gstd::string name, Entity *target);
 
+        Cause getCause() const
+        {
+            return mType;
+        }
+
     protected:
         Cause mType;
     };

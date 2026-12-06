@@ -51,12 +51,9 @@ namespace MC3DSPluginFramework
         this->max.y = max.y;
         this->max.z = max.z;
 
-        if (!(min.x <= max.x))
-            LOG("min.x must always be <= max.x", min.x <= max.x, 0);
-        if (!(min.y <= max.y))
-            LOG("min.y must always be <= max.y", min.y <= max.y, 0);
-        if (!(min.z <= max.z))
-            LOG("min.z must always be <= max.z", min.z <= max.z, 0);
+        ASSERT(min.x <= max.x, "min.x must always be <= max.x");
+        ASSERT(min.y <= max.y, "min.y must always be <= max.y");
+        ASSERT(min.z <= max.z, "min.z must always be <= max.z");
 
         Vec3<float> &u = *(Vec3<float> *)0xB1726C;
         this->flag     = min == u && max == u;

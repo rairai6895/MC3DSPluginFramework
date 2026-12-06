@@ -16,11 +16,11 @@ namespace MC3DSPluginFramework
     private:
         // 0x9A4D40
 
-        gstd::map<u32, gstd::type_unknown<0x38> *> mUnk1;
-        ResourcePackManager                       *mResourcePackManager;
-        int                                        mUnk2;
-        int                                        mUnk3;
-        int                                        mUnk4;
-        int                                        mUnk5;
+        gstd::multimap<u32, unknown_t<0x38> *> m0x4;
+        ResourcePackManager                   *mResourcePackManager;
+        int                                    m0x24;
+        int                                    m0x28;
+        int                                    m0x2C;
+        int                                    m0x30;
     };
 }    // namespace MC3DSPluginFramework

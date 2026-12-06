@@ -11,9 +11,9 @@ namespace MC3DSPluginFramework
         sig(0x28EDAC)(this, options, skinGeometryGroup, textures, p4);
     }
 
-    Skin *SkinRepository::getSkin(gstd::string skinName)
+    Skin *SkinRepository::getSkin(const gstd::string &skinName)
     {
-        return reinterpret_cast<Skin *(*)(SkinRepository *, gstd::string)>(0x6D0458)(this, skinName);
+        return reinterpret_cast<Skin *(*)(SkinRepository *, const gstd::string &)>(0x6D0458)(this, skinName);
     }
 
     // FUN_0x6D0240

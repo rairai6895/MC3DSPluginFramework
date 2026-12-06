@@ -7,9 +7,7 @@ namespace MC3DSPluginFramework
     // FUN_0x12D54C
     Screen &ScreenStack::getScreen() const
     {
-        if (mScreenStack.empty())
-            LOG("Screen Stack is empty - There must always be at least one stack on the screen", !mScreenStack.empty(), 0);
-
+        ASSERT(!mScreenStack.empty(), "Screen Stack is empty - There must always be at least one stack on the screen");
         return *mScreenStack.back();
     }
 
@@ -17,9 +15,7 @@ namespace MC3DSPluginFramework
     void ScreenStack::schedulePopScreen(int popCount)
     {
         mScheduledScreenPopCount += popCount;
-
-        if (!((int)mScreenStack.size() - mScheduledScreenPopCount > 0))
-            LOG("Attempting to pop too many screens", (int)mScreenStack.size() - mScheduledScreenPopCount > 0, 0);
+        ASSERT((int)mScreenStack.size() - mScheduledScreenPopCount > 0, "Attempting to pop too many screens");
     }
 
     void ScreenStack::_popScreen(u32 unknown)
@@ -53,4 +49,28 @@ namespace MC3DSPluginFramework
     {
         return mScreenStack;
     }
+
+    // FUN_0x1A8BC0
+    void ScreenStack::onGameEventNotification(int p1)
+    {
+        for (auto &scr : mScreenStack)
+            scr->onGameEventNotification(p1);
+    }
+
+    // FUN_0x6AB230
+    bool ScreenStack::isGamePlayActive() const
+    {
+        if (!mScreenStack.empty())
+            if (!mScreenStack.back()->isPlayScreen())
+                return false;
+
+        for (auto &scr : mPushQueue)
+        {
+            if (!scr->isPlayScreen())
+                return false;
+        }
+
+        return true;
+    }
+
 }    // namespace MC3DSPluginFramework

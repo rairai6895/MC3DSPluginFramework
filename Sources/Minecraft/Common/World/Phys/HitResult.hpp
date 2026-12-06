@@ -14,15 +14,6 @@ namespace MC3DSPluginFramework
             None   = 3,
         };
 
-        enum BlockFace {
-            Bottom,
-            Top,
-            North,
-            South,
-            West,
-            East,
-        };
-
         u8            mType;    // +0x0
         int           mFace;    // +0x4
         BlockPos      mBlockPos;    // +0x8

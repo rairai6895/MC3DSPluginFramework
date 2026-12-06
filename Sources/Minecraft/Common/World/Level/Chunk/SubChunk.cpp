@@ -2,45 +2,25 @@
 
 namespace MC3DSPluginFramework
 {
-    SubChunk::SubChunk(u32 unknown1, u32 unknown2)
+    // FUN_0x661CDC
+    SubChunk::SubChunk(int p1, int p2)
     {
-        reinterpret_cast<SubChunk *(*)(SubChunk *, u32, u32)>(0x661CDC)(this, unknown1, unknown2);
+        // BlockIDのデフォルトコンストラクタで0初期化をしていないから__aeabi_memclrを呼ぶことで二度手間になっている。
+        // Runtime::__construct_array(mBlocks, [](void *d) { new (d) BlockID(); }, 1, CHUNK_SIZE); // 0x661CF4
+
+        Runtime::__aeabi_memclr(mBlocks, sizeof(mBlocks));
+        Runtime::__aeabi_memclr(&mData, sizeof(mData));
+
+        reinterpret_cast<void (*)(SubChunk *, int, int)>(0x661914)(this, p1, p2);
     }
 
-    void *SubChunk::operator new(size_t size)
+    void *SubChunk::operator new(size_t s)
     {
-        return reinterpret_cast<void *(*)(size_t)>(0x661D80)(size);
+        return reinterpret_cast<void *(*)(size_t)>(0x661D80)(s);
     }
 
-    void SubChunk::writeBlockId(u16 index, BlockId id)
+    void SubChunk::operator delete(void *m)
     {
-        *(BlockId *)((u32)this + index) = id;
-    }
-
-    void SubChunk::writeDataId(u16 index, u8 id)
-    {
-        u8 *ptr = (u8 *)((u32)this + (0x1000 + (index >> 1)));
-
-        if (index & 1)
-            *ptr = (*ptr & 0xF) | ((id & 0xF) << 4);
-        else
-            *ptr = (*ptr & 0xF0) | (id & 0xF);
-    }
-
-    BlockId SubChunk::readBlockId(u16 index)
-    {
-        return *(BlockId *)((u32)this + index);
-    }
-
-    u8 SubChunk::readDataId(u16 index)
-    {
-        u8 dataID = *(u8 *)((u32)this + (0x1000 + (index >> 1)));
-
-        if (index & 1)
-            dataID >>= 4;
-        else
-            dataID &= 15;
-
-        return dataID;
+        reinterpret_cast<void (*)(void *)>(0x661D70)(m);
     }
 }    // namespace MC3DSPluginFramework

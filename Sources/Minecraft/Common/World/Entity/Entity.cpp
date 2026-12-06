@@ -8,9 +8,7 @@ namespace MC3DSPluginFramework
     // FUN_0x724F54
     Level &Entity::getLevel()
     {
-        if (!mLevel)
-            LOG("Entity was not placed in a level", mLevel, 0);
-
+        ASSERT(mLevel, "Entity was not placed in a level");
         return *mLevel;
     }
 
@@ -20,11 +18,9 @@ namespace MC3DSPluginFramework
     }
 
     // 多分参照返し
-    Dimension *Entity::getDimension()
+    Dimension &Entity::getDimension()
     {
-        if (!mRegion)
-            LOG("This entity doesn't have a region right now", mRegion, 0);
-
+        ASSERT(mRegion, "This entity doesn't have a region right now");
         return mRegion->getDimension();
     }
 
@@ -34,14 +30,10 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x5E9584
-    void Entity::setUniqueID(EntityUniqueID ID)
+    void Entity::setUniqueID(UniqueID ID)
     {
-        if (!ID)
-            LOG("Invalid ID", ID, 0);
-
-        if (mUniqueID)
-            LOG("This entity already has a unique ID you villain", !mUniqueID, 0);
-
+        ASSERT(ID, "Invalid ID");
+        ASSERT(!mUniqueID, "This entity already has a unique ID you villain");
         mUniqueID = ID;
     }
 
@@ -68,6 +60,31 @@ namespace MC3DSPluginFramework
         return getSharedFlag(SynchedEntityData::EntitySharedFlag::Gliding);
     }
 
+    // FUN_0x7252CC
+    bool Entity::isGlobal() const
+    {
+        return mGlobal;
+    }
+
+    // FUN_0x724EA4
+    bool Entity::hasType(int type) const
+    {
+        return getEntityTypeId() == type;
+    }
+
+    // FUN_0x723618
+    UniqueID &Entity::getUniqueID()
+    {
+        return reinterpret_cast<UniqueID &(*)(Entity *)>(0x723618)(this);
+    }
+
+    // FUN_0x723990
+    RuntimeID Entity::getRuntimeID()
+    {
+        ASSERT(mRuntimeID, "Runtime ID has not been set!");
+        return mRuntimeID;
+    }
+
     // FUN_0x5F63FC
     // +0x28
     void Entity::vFunc0x28()
@@ -80,5 +97,28 @@ namespace MC3DSPluginFramework
         }
 
         m0xD49 = true;
+    }
+
+    // FUN_0x5EE7B4
+    // +0x2C
+    int Entity::getOwnerEntityType()
+    {
+        Entity *e = getLevel().fetchEntity(getOwnerId().raw, false);
+
+        if (e)
+            return e->getEntityTypeId();
+
+        return 1;
+    }
+
+    // FUN_0x5F20CC
+    // +0x218
+    void Entity::playSynchronizedSound(char type, const Vec3<float> &pos, int data, bool isGlobal)
+    {
+        if (isSilent())
+            return;
+
+        bool isBaby = getSharedFlag(SynchedEntityData::EntitySharedFlag::Baby);
+        getLevel().broadcastSoundEvent(getRegion(), type, pos, data, getEntityTypeId(), isBaby, isGlobal);
     }
 }    // namespace MC3DSPluginFramework

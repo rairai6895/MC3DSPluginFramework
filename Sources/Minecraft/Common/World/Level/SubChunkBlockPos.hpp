@@ -18,13 +18,13 @@ namespace MC3DSPluginFramework
             z = pos.z;
         }
 
-        bool isInChunk()
+        bool isInChunk() const
         {
             return (x < 16) && (y < 16) && (z < 16);
         }
 
         // FUN_0x6E3D2C
-        u16 index()
+        u16 index() const
         {
             return (u16)z * 16 + (u16)x * 0x100 + (u16)y;
         }

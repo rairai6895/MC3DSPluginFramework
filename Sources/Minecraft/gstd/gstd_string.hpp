@@ -1,35 +1,10 @@
 #pragma once
 
 #include "gstd_alloc.hpp"
-#include <cstring>
-#include <string>
+#include "gstd_cstring.hpp"
 
 namespace MC3DSPluginFramework::gstd
 {
-    inline int memcmp(const void *mem1, const void *mem2, size_t size)
-    {
-        return reinterpret_cast<int (*)(const void *, const void *, size_t)>(0x101B44 | 1)(mem1, mem2, size);
-    }
-
-    inline size_t strlen(const char *str)
-    {
-        return reinterpret_cast<size_t (*)(const char *)>(0x2FE990)(str);
-    }
-
-    inline void *memchr(const void *s, int c, size_t n)
-    {
-        return reinterpret_cast<void *(*)(const void *, int, size_t)>(0x101580 | 1)(s, c, n);
-    }
-
-    inline char tolower(int c)
-    {
-        return reinterpret_cast<char (*)(int)>(0x2FFD90 | 1)(c);
-    }
-
-    inline char *strncpy(void *dest, const void *src, size_t size)
-    {
-        return reinterpret_cast<char *(*)(const void *, const void *, size_t)>(0x2FEBA8 | 1)(dest, src, size);
-    }
 
     // 気が向いたら整理する
 
@@ -46,30 +21,48 @@ namespace MC3DSPluginFramework::gstd
                     mRefcount++;
             }
 
+            bool release()
+            {
+                if (this != null)
+                    mRefcount--;
+
+                return mRefcount == -1;
+            }
+
             char *getBuffer()
             {
                 return (char *)((u32)this + 0xC);
             }
 
+            bool unique() const
+            {
+                return mRefcount == 0;
+            }
+
+            bool discarded() const
+            {
+                return mRefcount == -1;
+            }
+
             static inline header *null = (header *)0xB3EB04;
 
-            u32    mRefcount;
+            int    mRefcount;
             size_t mCapacity;
-            size_t mSize;
+            size_t mLength;
         };
 
         static inline header *null_header = (header *)0xB3EB04;
 
-        header *allocate(u32 capacity, u32 size)
+        header *allocate(int capacity, int size)
         {
             // thisは使われていない
-            return reinterpret_cast<header *(*)(string *, u32, u32)>(0x2FEB28 | 1)(this, capacity, size);
+            return reinterpret_cast<header *(*)(string *, int, int)>(0x2FEB28 | 1)(this, capacity, size);
         }
 
         // FUN_0x100A6C
-        char *newBuffer(u32 needCapacity, u32 capacity, u32 size)
+        char *newBuffer(int needCapacity, int capacity, int size)
         {
-            u32 newCapacity         = (needCapacity * 1.625);
+            int newCapacity         = (needCapacity * 1.625);
             newCapacity             = std::max(newCapacity, needCapacity + 32);
             newCapacity             = std::max(newCapacity, capacity);
             header *newStringHeader = this->allocate(newCapacity, size);
@@ -77,34 +70,34 @@ namespace MC3DSPluginFramework::gstd
             return newStringHeader->getBuffer();
         }
 
-        header &get_header() const
+        header &_M_get_header() const
         {
             return *(header *)((u32)mStr - 0xC);
         }
 
         // FUN_0x2FF220
-        string &_init(const char *str)
+        string &_M_init(const char *__s)
         {
-            u32   len  = strlen(str);
-            char *dest = null_header->getBuffer();
+            int   __len  = strlen(__s);
+            char *__dest = null_header->getBuffer();
 
-            if (len)
-                dest = this->newBuffer(0, len, len);
+            if (__len)
+                __dest = this->newBuffer(0, __len, __len);
 
-            this->mStr = dest;
-            strncpy(dest, str, len);
+            this->mStr = __dest;
+            strncpy(__dest, __s, __len);
 
             return *this;
         }
 
-        string &_destroy()
+        string &_M_release()
         {
             if (this->mStr != null_header->getBuffer())
             {
-                header &header = this->get_header();
+                header &__h = this->_M_get_header();
 
-                if ((header.mRefcount == -1) || ((&header != null_header && (header.mRefcount-- == -1))))
-                    free(&header);
+                if (__h.discarded() || __h.release())
+                    free(&__h);
             }
 
             mStr = null_header->getBuffer();
@@ -112,53 +105,84 @@ namespace MC3DSPluginFramework::gstd
             return *this;
         }
 
+        char *replace_cstr_range(int __pos1, int __n1, const char *__s, int __n2, int __pos2, int __n3)
+        {
+            return reinterpret_cast<char *(*)(string *, int, int, const char *, int, int, int)>(0x101120 | 1)(this, __pos1, __n1, __s, __n2, __pos2, __n3);
+        }
+
+        // FUN_0x2FF534
+        string &_M_replace(int __pos, int __len1, const char *__s, int __len2)
+        {
+            replace_cstr_range(__pos, __len1, __s, __len2, 0, __len2);
+            return *this;
+        }
+
+        string &assign(const char *__s)
+        {
+            return _M_replace(0, this->size(), __s, strlen(__s));
+        }
+
     public:
-        static const string null;
+        static const string     null;
+        static constexpr size_t npos = -1;
 
         string()
         {
-            this->_init("");
+            this->_M_init("");
         }
 
-        string(std::nullptr_t)
-        {
-            this->_init("");
-        }
+        string(std::nullptr_t) :
+            string() {}
 
-        string(const char *str)
+        string(const char *__s)
         {
-            this->_init(str);
+            this->_M_init(__s);
         }
 
         // FUN_0x2FF260
-        string(const string &other)
+        string(const string &__str)
         {
-            char   *other_buffer = other.mStr;
-            header &other_header = other.get_header();
+            char   *__s = __str.mStr;
+            header &__h = __str._M_get_header();
 
-            // 生存チェック
-            if (other_header.mRefcount == -1)
+            if (!__h.discarded())
             {
-                u32     newSize   = other_header.mSize;
-                header *newHeader = this->allocate(newSize, newSize);
-                this->mStr        = newHeader->getBuffer();
-                strncpy(newHeader->getBuffer(), other_buffer, newSize);
+                __h.reference();
+                this->mStr = __s;
+                return;
             }
-            else
-            {
-                this->mStr = other_buffer;
-                other_header.reference();
-            }
+
+            int     __nlen = __h.mLength;
+            header *__nh   = this->allocate(__nlen, __nlen);
+            this->mStr     = __nh->getBuffer();
+            strncpy(this->mStr, __s, __nlen);
         }
 
-        string(string &&other)
+        string(const string &__str, size_t __pos, size_t __n)
         {
-            this->mStr = other.mStr;
-            other.mStr = null_header->getBuffer();
+            if (__n == 0)
+            {
+                this->mStr = null_header->getBuffer();
+                return;
+            }
+
+            __pos      = std::min(__str.size(), __pos);
+            __n        = std::min(__str.size(), __n);
+            this->mStr = this->allocate(__n, __n)->getBuffer();
+            strncpy(this->mStr, __str.c_str() + __pos, __n);
+        }
+
+        string(string &&__str)
+        {
+            this->mStr = __str.mStr;
+            __str.mStr = null_header->getBuffer();
         }
 
         // FUN_0x2FEBBC
-        ~string() { this->_destroy(); }
+        ~string()
+        {
+            this->_M_release();
+        }
 
         const char *c_str() const
         {
@@ -167,17 +191,17 @@ namespace MC3DSPluginFramework::gstd
 
         u32 refcount() const
         {
-            return this->get_header().mRefcount;
+            return this->_M_get_header().mRefcount;
         }
 
         size_t assigned() const
         {
-            return this->get_header().mCapacity;
+            return this->_M_get_header().mCapacity;
         }
 
         size_t size() const
         {
-            return this->get_header().mSize;
+            return this->_M_get_header().mLength;
         }
 
         // ゲーム内ではlengthが使われている
@@ -193,7 +217,7 @@ namespace MC3DSPluginFramework::gstd
 
         void clear()
         {
-            this->_destroy();
+            replace_cstr_range(0, size(), "", 0, 0, 0);
         }
 
         // 危険なので削除
@@ -204,16 +228,17 @@ namespace MC3DSPluginFramework::gstd
             return mStr;
         }
 
-        int  compare(const string &other) const;
-        bool operator==(const string &other) const;
-        bool operator==(const char *other) const;
-        bool operator<(const string &other) const;
+        int  compare(const string &__str) const;
+        bool operator==(const string &__str) const;
+        bool operator==(const char *__s) const;
+        bool operator<(const string &__str) const;
 
-        string  operator+(const char *str) const;
-        string  operator+(const string &other) const;
-        string &operator+=(const string &other);
-        string &operator=(const string &other);
-        string &operator=(const char *str);
+        string  operator+(const char *__s) const;
+        string  operator+(const string &__str) const;
+        string &operator+=(const string &__str);
+        string  operator=(const string &__str) const;
+        string &operator=(const string &__str);
+        string &operator=(const char *__s);
 
         using iterator       = char *;
         using const_iterator = const char *;
@@ -253,7 +278,27 @@ namespace MC3DSPluginFramework::gstd
             return mStr[index];
         }
 
+        void append(const char *__s, size_t __n)
+        {
+            replace_cstr_range(size(), 0, __s, __n, 0, __n);
+        }
+
     private:
         char *mStr;
     };
+
+    inline string operator+(const char *__lhs, const string &__rhs)
+    {
+        return reinterpret_cast<string (*)(const char *, const string &)>(0x917B28)(__lhs, __rhs);
+    }
+
+    inline string to_string(long long __val)
+    {
+        return reinterpret_cast<string (*)(long long)>(0x58278C)(__val);
+    }
+
+    inline string to_string(float __val)
+    {
+        return reinterpret_cast<string (*)(float)>(0x11DA74)(__val);
+    }
 }    // namespace MC3DSPluginFramework::gstd

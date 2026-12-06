@@ -1,23 +1,39 @@
 #pragma once
 
-#include "Minecraft/gstd/gstd.hpp"
+#include "../../Client/Network/ClientNetworkHandler.hpp"
+#include "../BinaryStream.hpp"
+#include "../NetworkIdentifier.hpp"
+#include "../NetworkPeer.hpp"
 
 namespace MC3DSPluginFramework
 {
+    enum class PacketPriority : char {
+        Immediate = 0,
+        High      = 1,
+        Medium    = 2,
+        Low       = 3,
+        Count     = 4,
+    };
+
     class Packet
     {
         USE_GAME_ALLOCATOR
     public:
+        Packet() = default;
+        Packet(char compressible, char reliability);
+
         virtual ~Packet() = default;
 
-        virtual u32          getId()     = 0;    // +0x8
-        virtual gstd::string getName()   = 0;    // +0xC
-        virtual void         write(...)  = 0;    // +0x10
-        virtual void         read(...)   = 0;    // +0x14
-        virtual void         vFunc0x18() = 0;
-        virtual void         vFunc0x1C() = delete;
+        virtual int          getId() const                                                         = 0;    // +0x8
+        virtual gstd::string getName() const                                                       = 0;    // +0xC
+        virtual void         write(BinaryStream &stream) const                                     = 0;    // +0x10
+        virtual void         read(ReadOnlyBinaryStream &stream)                                    = 0;    // +0x14
+        virtual void         handle(const NetworkIdentifier &id, NetEventCallback &callback) const = 0;    // +0x18
+        virtual void         vFunc0x1C()                                                           = delete;
 
-    private:
+    public:
+        PacketPriority           mCompressible = PacketPriority::Medium;    // +0x4
+        NetworkPeer::Reliability mReliability  = NetworkPeer::Reliability::ReliableOrdered;    // +0x5
     };
 
     class SendEntityMotionPacket : public Packet
@@ -25,12 +41,12 @@ namespace MC3DSPluginFramework
     public:
         virtual ~SendEntityMotionPacket();
 
-        u32 getId() override
+        int getId() const override
         {
             return 0x28;
         }
 
-        virtual gstd::string getName() override
+        virtual gstd::string getName() const override
         {
             return "SetEntityMotionPacket";
         }

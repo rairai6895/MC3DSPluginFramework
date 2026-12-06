@@ -14,7 +14,7 @@ namespace MC3DSPluginFramework
         MobEffectInstance(int id, int time, int level) :
             mId(id),
             mTime(time),
-            mLevel(level),
+            mAmplifier(level),
             m0xC(0),
             m0xD(0),
             m0xE(1)
@@ -26,18 +26,22 @@ namespace MC3DSPluginFramework
             return mId == type.getId();
         }
 
+        int getAmplifier() const
+        {
+            return mAmplifier;
+        }
+
         // FUN_0x36B894
         void update(const MobEffectInstance &takeOver)
         {
-            if (!(mId == takeOver.mId))
-                LOG("This method should only be called for matching effects!", mId == takeOver.mId, 0);
+            ASSERT(mId == takeOver.mId, "This method should only be called for matching effects!");
 
-            if (mLevel < takeOver.mLevel)
+            if (mAmplifier < takeOver.mAmplifier)
             {
-                mLevel = takeOver.mLevel;
-                mTime  = takeOver.mTime;
+                mAmplifier = takeOver.mAmplifier;
+                mTime      = takeOver.mTime;
             }
-            else if ((takeOver.mLevel == mLevel) && (mTime < takeOver.mTime))
+            else if ((takeOver.mAmplifier == mAmplifier) && (mTime < takeOver.mTime))
             {
                 mTime = takeOver.mTime;
             }
@@ -52,7 +56,7 @@ namespace MC3DSPluginFramework
     private:
         int mId;    // +0x0
         int mTime;    // +0x4
-        int mLevel;    // +0x8
+        int mAmplifier;    // +0x8
         u8  m0xC;
         u8  m0xD;
         u8  m0xE;

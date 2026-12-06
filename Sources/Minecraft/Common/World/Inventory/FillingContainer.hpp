@@ -4,16 +4,17 @@
 
 namespace MC3DSPluginFramework
 {
-    class Player;
+    class LocalPlayer;
 
     // "C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\src\\common\\world\\inventory\\FillingContainer.cpp"
     class FillingContainer : public Container
     {
     public:
-        int getLinkedSlotsCount()
-        {
-            return mLinkedSlots.size();
-        }
+        int                         getLinkedSlotsCount();
+        LocalPlayer                *getLocalPlayer();
+        gstd::vector<ItemInstance> &getItems();
+        void                        _release(int slot);
+        int                         getLinkedSlot(int slot);
 
     public:
         ~FillingContainer() override;
@@ -32,7 +33,7 @@ namespace MC3DSPluginFramework
         virtual bool vFunc0x68(ItemInstance &p1, int p2);
 
         // FUN_0x6E05A8
-        virtual bool vFunc0x6C(ItemInstance &p1);
+        virtual bool vFunc0x6C(const ItemInstance &p1);
 
         virtual int getNextEmptySlot();
 
@@ -44,7 +45,7 @@ namespace MC3DSPluginFramework
         // FUN_0x3179D8
         virtual void vFunc0x7C(void *p1);
 
-        virtual void vFunc0x80();
+        virtual void vFunc0x80(ItemInstance &, int);
 
         // FUN_0x6E025C
         // +0x84
@@ -54,7 +55,7 @@ namespace MC3DSPluginFramework
         // 0x9B33E4
 
         gstd::vector<ItemInstance> mItems;    // +0x48
-        Player                    *mPlayer;    // +0x54
+        LocalPlayer               *mLocalPlayer;    // +0x54
         gstd::vector<int>          mLinkedSlots;    // +0x58
     };
 }    // namespace MC3DSPluginFramework

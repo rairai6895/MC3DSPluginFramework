@@ -72,13 +72,13 @@ namespace MC3DSPluginFramework
 
         // FUN_0x42B16C
         // +0x28
-        bool onTouchDown(MinecraftGame *minecraftGame, int touchX, int touchY) override
+        bool pointerPressed(MinecraftGame *minecraftGame, int touchX, int touchY) override
         {
-            if (!isInside(touchX, touchY))
+            if (!pointInside(touchX, touchY))
                 return false;
 
             for (auto &c : mChildren)
-                if (c->onTouchDown(minecraftGame, touchX, touchY))
+                if (c->pointerPressed(minecraftGame, touchX, touchY))
                     return true;
 
             return false;

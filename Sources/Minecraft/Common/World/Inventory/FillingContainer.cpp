@@ -2,6 +2,42 @@
 
 namespace MC3DSPluginFramework
 {
+    // FUN_0x6E03EC
+    int FillingContainer::getLinkedSlotsCount()
+    {
+        return mLinkedSlots.size();
+    }
+
+    LocalPlayer *FillingContainer::getLocalPlayer()
+    {
+        return mLocalPlayer;
+    }
+
+    gstd::vector<ItemInstance> &FillingContainer::getItems()
+    {
+        return mItems;
+    }
+
+    // FUN_0x3182DC
+    void FillingContainer::_release(int slot)
+    {
+        ASSERT(slot >= getLinkedSlotsCount(), "Trying to release a linked slot");
+
+        if (slot < getLinkedSlotsCount())
+            slot = slot < 0 ? -1 : mLinkedSlots[slot];    // why -1?
+
+        ItemInstance &itemInstance = mItems[slot];
+
+        if (itemInstance.mUnk1 && itemInstance.mItem && !itemInstance.isNull())
+            setItem(slot, ItemInstance::EMPTY_ITEM);
+    }
+
+    // FUN_0x6E0030
+    int FillingContainer::getLinkedSlot(int slot)
+    {
+        return (slot < 0 || mLinkedSlots.size() <= slot) ? -1 : mLinkedSlots[slot];
+    }
+
     // FUN_0x6E0634
     // +0x10
     ItemInstance &FillingContainer::getItem(int idx)
@@ -54,7 +90,7 @@ namespace MC3DSPluginFramework
     // +0x70
     int FillingContainer::getNextEmptySlot()
     {
-        for (int i = mLinkedSlots.size(); i < getContainerSize(); ++i)
+        for (int i = getLinkedSlotsCount(); i < getContainerSize(); ++i)
             if (getItem(i).isNull())
                 return i;
 
@@ -62,7 +98,7 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x318134
-    void FillingContainer::vFunc0x80()
+    void FillingContainer::vFunc0x80(ItemInstance &, int)
     {
         return;
     }

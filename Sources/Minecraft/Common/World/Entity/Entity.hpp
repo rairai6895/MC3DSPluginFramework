@@ -1,32 +1,39 @@
 #pragma once
 
 #include "../Level/Block/Block.hpp"
+#include "../Level/ChunkPos.hpp"
 #include "../Phys/AABB.hpp"
 #include "DamageSource.hpp"
-#include "EntityUniqueID.hpp"
+#include "Minecraft/Common/Network/Packet/Packet.hpp"
 #include "Minecraft/Common/Util/BoxedPtr.hpp"
 #include "Minecraft/Common/Util/Random.hpp"
 #include "Minecraft/Common/World/Level/Block/BlockData.hpp"
 #include "Minecraft/Helper/Structs.hpp"
 #include "SynchedEntityData.hpp"
+#include "UniqueID.hpp"
 
 namespace MC3DSPluginFramework
 {
     class Dimension;
     class Level;
+    class Player;
 
     class Entity
     {
     public:
         Level       &getLevel();
         BlockSource &getRegion();
-        Dimension   *getDimension();
+        Dimension   &getDimension();
         Vec3<float>  getAttachPos(int p1);
-        void         setUniqueID(EntityUniqueID ID);
+        void         setUniqueID(UniqueID ID);
         bool         hasCategory(EntityCategory category);
         bool         getSharedFlag(SynchedEntityData::EntitySharedFlag flag);
         bool         isRemoved() const;
         bool         isGliding();
+        bool         isGlobal() const;
+        bool         hasType(int type) const;
+        UniqueID    &getUniqueID();
+        RuntimeID    getRuntimeID();
 
         bool isOnGround() const
         {
@@ -130,18 +137,15 @@ namespace MC3DSPluginFramework
         virtual ~Entity();
 
         virtual void vFunc0x28();
-
-        // FUN_0x5EE7B4
-        // +0x2C
-        virtual void vFunc0x2C();
+        virtual int  getOwnerEntityType();
 
         // FUN_0x5F6828
         // +0x30
-        virtual void vFunc0x30();
+        virtual void remove();
 
         // FUN_0x5F68E0
         // +0x34
-        virtual void vFunc0x34(const Vec3<float> &);
+        virtual void setPos(const Vec3<float> &pos);
 
         // FUN_0x724DD0
         // +0x38
@@ -152,14 +156,17 @@ namespace MC3DSPluginFramework
 
         // FUN_0x7253F8
         // +0x3C
-        virtual Vec3<float> &vFunc0x3C()
+        virtual Vec3<float> &getPosOld()
         {
             return m0x1CC;
         }
 
         // FUN_0x72469C
         // +0x40
-        virtual void vFunc0x40();
+        virtual Vec3<float> getPosExtrapolated(float p1)
+        {
+            return getPosOld() + ((getPos() - getPosOld()) * p1);
+        }
 
         // FUN_0x723664
         // +0x44
@@ -175,15 +182,15 @@ namespace MC3DSPluginFramework
 
         // FUN_0x724A68
         // +0x50
-        virtual void vFunc0x50();
+        virtual float getInterpolatedRidingOffset(float);
 
         // FUN_0x5EFAD8
         // +0x54
-        virtual void vFunc0x54();
+        virtual void checkBlockCollisions(const AABB &);
 
         // FUN_0x5EFCB4
         // +0x58
-        virtual void vFunc0x58();
+        virtual void checkBlockCollisions();
 
         // FUN_0x72471C
         // +0x5C
@@ -202,7 +209,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5EAB80
         // +0x68
-        virtual bool vFunc0x68(const Vec3<float> &pos, u32 param_2, u32 param_3, u32 param_4, u32 param_5);
+        virtual bool tryTeleportTo(const Vec3<float> &pos, int landOnBlock, bool avoidLiquid, int cause, int entityType);
 
         // FUN_0x5F6524
         // +0x6C
@@ -244,7 +251,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5E9A2C
         // +0x7C
-        virtual gstd::unique_ptr<SynchedEntityData::DataItem<int>> vFunc0x7C();
+        virtual gstd::unique_ptr<Packet> getAddPacket();
 
         // FUN_0x5E884C
         // +0x80
@@ -407,7 +414,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5E94CC
         // +0x100
-        virtual void vFunc0x100()
+        virtual void playerTouch(Player *player)
         {
             return;
         }
@@ -432,11 +439,11 @@ namespace MC3DSPluginFramework
 
         // FUN_0x723528
         // +0x110
-        virtual void vFunc0x110();
+        virtual bool isImmobile();
 
         // FUN_0x5F75CC
         // +0x114
-        virtual bool vFunc0x114()
+        virtual bool isSilent()
         {
             return mSynchedEntityData.getFlag<int64_t>(0, 17);
         }
@@ -583,11 +590,14 @@ namespace MC3DSPluginFramework
 
         // FUN_0x7244F4
         // +0x180
-        virtual void vFunc0x180();
+        virtual bool isInvulnerableTo(const DamageSource &source);
 
         // FUN_0x5E9384
         // +0x184
-        virtual void vFunc0x184();
+        virtual void vFunc0x184()
+        {
+            return;
+        }
 
         // FUN_0x5E850C
         // +0x188
@@ -646,7 +656,24 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5ECD50
         // +0x1B0
-        virtual void spawnAtLocation(const ItemInstance &item, float y);
+        virtual void spawnAtLocation(const ItemInstance &item, float y)
+        {
+            /*
+            VStack_24.x = DAT_005ecdec;
+            VStack_24.z = DAT_005ecdec;
+            VStack_24.y = y;
+            VVar1       = Vec3::operator+(&this->mPosition, &VStack_24);
+            VStack_30.x = VVar1.x;
+            VStack_30.y = VVar1.y;
+            VStack_30.z = VVar1.z;
+            region      = this->mRegion;
+
+            getLevel().getSpawner()
+
+            pEVar1                = Spawner::spawnItem(this->mLevel->mMobSpawner, region, item, this, &VStack_30, 10);
+            pEVar1->field14_0xea8 = 10;
+            */
+        }
 
         // FUN_0x5F6520
         // +0x1B4
@@ -681,7 +708,7 @@ namespace MC3DSPluginFramework
         // +0x1D0
         virtual void vFunc0x1D0();
 
-        virtual int getEntityTypeId() = 0;    // +0x1D4
+        virtual int getEntityTypeId() const = 0;    // +0x1D4
 
         // FUN_0x5F2C40
         // +0x1D8
@@ -699,7 +726,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x7245D8
         // +0x1E0
-        virtual void vFunc0x1E0();
+        virtual UniqueID getOwnerId();
 
         // FUN_0x5F83F8
         // +0x1E4
@@ -707,7 +734,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x7245FC
         // +0x1E8
-        virtual void vFunc0x1E8();
+        virtual AABB vFunc0x1E8();
 
         // FUN_0x5EE85C
         // +0x1EC
@@ -715,11 +742,17 @@ namespace MC3DSPluginFramework
 
         // FUN_0x7245A0
         // +0x1F0
-        virtual void vFunc0x1F0();
+        virtual int vFunc0x1F0()
+        {
+            return 0x12C;
+        }
 
         // FUN_0x7245A8
         // +0x1F4
-        virtual void vFunc0x1F4();
+        virtual int vFunc0x1F4()
+        {
+            return 0;
+        }
 
         // FUN_0x7241B8
         // +0x1F8
@@ -760,9 +793,7 @@ namespace MC3DSPluginFramework
             return;
         }
 
-        // FUN_0x5F20CC
-        // +0x218
-        virtual void vFunc0x218();
+        virtual void playSynchronizedSound(char type, const Vec3<float> &pos, int data, bool isGlobal);
 
         // FUN_0x5EF510
         // +0x21C
@@ -774,11 +805,17 @@ namespace MC3DSPluginFramework
 
         // FUN_0x724A60
         // +0x224
-        virtual int vFunc0x224();
+        virtual int vFunc0x224()
+        {
+            return 0;
+        }
 
         // FUN_0x7254EC
         // +0x228
-        virtual void vFunc0x228();
+        virtual int vFunc0x228()
+        {
+            return 0;
+        }
 
         virtual void vFunc0x22C() = delete;    // +0x22C
         virtual void vFunc0x230() = delete;    // +0x230
@@ -800,7 +837,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x724A78
         // +0x240
-        virtual int vFunc0x240()
+        virtual bool vFunc0x240()
         {
             return 1;
         }
@@ -838,11 +875,17 @@ namespace MC3DSPluginFramework
 
         // FUN_0x72366C
         // +0x270
-        virtual float vFunc0x270();
+        virtual float vFunc0x270()
+        {
+            return 0;
+        }
 
         // FUN_0x5EB674
         // +0x274
-        virtual bool isWorldBuilder();
+        virtual bool isWorldBuilder()
+        {
+            return false;
+        }
 
         // FUN_0x723518
         // +0x278
@@ -868,15 +911,21 @@ namespace MC3DSPluginFramework
 
         // FUN_0x724408
         // +0x288
-        virtual void vFunc0x288();
+        virtual int vFunc0x288()
+        {
+            return 1;
+        }
 
         // FUN_0x5E9518
         // +0x28C
-        virtual void vFunc0x28C();
+        virtual void vFunc0x28C()
+        {
+            return;
+        }
 
         // FUN_0x5F6B6C
         // +0x290
-        virtual void vFunc0x290();
+        virtual void vFunc0x290(float, float);
 
         virtual void vFunc0x294() = delete;    // +0x294
 
@@ -886,11 +935,11 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5F6364
         // +0x29C
-        virtual void damage(const DamageSource &source, int value, int p3, int p4);
+        virtual bool hurt(const DamageSource &source, int value);
 
         // FUN_0x5F769C
         // +0x2A0
-        virtual void vFunc0x2A0()
+        virtual void markHurt()
         {
             m0x2F5 = 1;
         }
@@ -901,11 +950,11 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5F2290
         // +0x2A8
-        virtual void vFunc0x2A8();
+        virtual void readAdditionalSaveData(CompoundTag *tag);
 
         // FUN_0x5F1CE0
         // +0x2AC
-        virtual void vFunc0x2AC();
+        virtual void addAdditionalSaveData(CompoundTag *tag);
 
         // FUN_0x5EB0D8
         // +0x2B0
@@ -960,39 +1009,38 @@ namespace MC3DSPluginFramework
     protected:
         // 0x9CB70C
 
-        u8                                     m0x4;    // +0x4
-        gstd::type_unknown<0x188>              m0x8;    // +0x8 多分ゴミデータ
-        void                                  *m0x190;    // +0x190
-        void                                  *m0x194;    // +0x194
-        int                                    mLastDimensionId;    // +0x198
-        u8                                     m0x19C;    // +0x19C
-        Level                                 *mLevel;    // +0x1A0
-        void                                  *m0x1A4;    // +0x1A4
-        gstd::unique_ptr<gstd::type_unknown<>> m0x1A8;    // +0x1A8
-        int                                    m0x1AC;    // +0x1AC
-        EntityUniqueID                         mUniqueID;    // +0x1B0
-        BoxedPtr::Shared<gstd::type_unknown<>> m0x1BC;    // +0x1BC
-        Vec3<float>                            mPosition;    // +0x1C4
-        Vec3<float>                            m0x1CC;    // +0x1CC
-        Vec3<float>                            m0x1D8;    // +0x1D8
-        Vec3<float>                            mVelocity;    // +0x1E4
-        Vec2<float>                            mRot;    // +0x1F0
-        Vec2<float>                            mRotPrev;    // +0x1F8
-        float                                  m0x200;    // +0x200
-        float                                  m0x204;    // +0x204
-        int                                    m0x208;    // +0x208
-        int                                    m0x20C;    // +0x20C
-        BlockSource                           *mRegion;    // +0x210
-        Vec3<float>                            m0x214;    // +0x214
-        Vec3<float>                            m0x220;    // +0x220
-        int                                    m0x22C;    // +0x22C
-        SynchedEntityData                      mSynchedEntityData;    // +0x230
-        gstd::unique_ptr<gstd::type_unknown<>> m0x240;    // +0x240
-        Vec3<float>                            m0x244;    // +0x244
-        float                                  m0x250;    // +0x250
-        float                                  m0x254;    // +0x254
-        bool                                   m0x258;    // +0x258
-        bool                                   m0x259;    // +0x259
+        u8                            m0x4;    // +0x4
+        unknown_t<0x188>              m0x8;    // +0x8 多分ゴミデータ
+        void                         *m0x190;    // +0x190
+        void                         *m0x194;    // +0x194
+        int                           mLastDimensionId;    // +0x198
+        u8                            m0x19C;    // +0x19C
+        Level                        *mLevel;    // +0x1A0
+        void                         *m0x1A4;    // +0x1A4
+        gstd::unique_ptr<unknown_t<>> m0x1A8;    // +0x1A8
+        int                           m0x1AC;    // +0x1AC
+        UniqueID                      mUniqueID;    // +0x1B0
+        BoxedPtr::Shared<unknown_t<>> m0x1BC;    // +0x1BC
+        Vec3<float>                   mPosition;    // +0x1C4
+        Vec3<float>                   m0x1CC;    // +0x1CC
+        Vec3<float>                   m0x1D8;    // +0x1D8
+        Vec3<float>                   mVelocity;    // +0x1E4
+        Vec2<float>                   mRot;    // +0x1F0
+        Vec2<float>                   mRotPrev;    // +0x1F8
+        float                         m0x200;    // +0x200
+        float                         m0x204;    // +0x204
+        ChunkPos                      m0x208;    // +0x208
+        BlockSource                  *mRegion;    // +0x210
+        Vec3<float>                   m0x214;    // +0x214
+        Vec3<float>                   m0x220;    // +0x220
+        int                           m0x22C;    // +0x22C
+        SynchedEntityData             mSynchedEntityData;    // +0x230
+        gstd::unique_ptr<unknown_t<>> m0x240;    // +0x240
+        Vec3<float>                   m0x244;    // +0x244
+        float                         m0x250;    // +0x250
+        float                         m0x254;    // +0x254
+        bool                          m0x258;    // +0x258
+        bool                          m0x259;    // +0x259
 
     public:
         bool    mOnGround;    // +0x25A
@@ -1004,46 +1052,46 @@ namespace MC3DSPluginFramework
         float   mFallDistance;    // +0x260
 
     protected:
-        int                                m0x264;    // +0x264
-        float                              m0x268;    // +0x268
-        float                              m0x26C;    // +0x26C
-        float                              m0x270;    // +0x270
-        float                              m0x274;    // +0x274
-        int                                mRendererId;    // +0x278
-        float                              m0x27C;    // +0x27C
-        float                              m0x280;    // +0x280
-        void                              *m0x284;    // +0x284
-        AABB                               m0x288;    // +0x288
-        gstd::vector<gstd::type_unknown<>> m0x2A4;    // +0x2A4
-        float                              mWidth;    // +0x2B0
-        float                              mHeight;    // +0x2B4
-        float                              m0x2B8;    // +0x2B8
-        float                              m0x2BC;    // +0x2BC
-        float                              m0x2C0;    // +0x2C0
-        float                              mStepHeight;    // +0x2C4
-        float                              m0x2C8;    // +0x2C8
-        float                              m0x2CC;    // +0x2CC
-        float                              m0x2D0;    // +0x2D0
-        float                              m0x2D4;    // +0x2D4
-        int                                m0x2D8;    // +0x2D8
-        bool                               mInWeb;    // +0x2DC
-        u8                                 m0x2DD;    // +0x2DD
-        bool                               mWasInWater;    // +0x2DE
-        int                                m0x2E0;    // +0x2E0
-        int                                m0x2E4;    // +0x2E4
-        int                                m0x2E8;    // +0x2E8
-        int                                m0x2EC;    // +0x2EC
-        int                                mHurtTime;    // +0x2F0
-        u8                                 m0x2F4;    // +0x2F4
-        u8                                 m0x2F5;    // +0x2F5
-        u8                                 mInvulnerable;    // +0x2F6
-        bool                               mFireResistance;    // +0x2F7
-        u8                                 m0x2F8;    // +0x2F8
-        int                                mFire;    // +0x2FC
-        bool                               mOnHotBlock;    // +0x300
-        int                                m0x304;    // +0x304
-        u8                                 m0x308;    // +0x308
-        u8                                 m0x309;    // +0x309
+        int                       m0x264;    // +0x264
+        float                     m0x268;    // +0x268
+        float                     m0x26C;    // +0x26C
+        float                     m0x270;    // +0x270
+        float                     m0x274;    // +0x274
+        int                       mRendererId;    // +0x278
+        float                     m0x27C;    // +0x27C
+        float                     m0x280;    // +0x280
+        void                     *m0x284;    // +0x284
+        AABB                      m0x288;    // +0x288
+        gstd::vector<unknown_t<>> m0x2A4;    // +0x2A4
+        float                     mWidth;    // +0x2B0
+        float                     mHeight;    // +0x2B4
+        float                     m0x2B8;    // +0x2B8
+        float                     m0x2BC;    // +0x2BC
+        float                     m0x2C0;    // +0x2C0
+        float                     mStepHeight;    // +0x2C4
+        float                     m0x2C8;    // +0x2C8
+        float                     m0x2CC;    // +0x2CC
+        float                     m0x2D0;    // +0x2D0
+        float                     m0x2D4;    // +0x2D4
+        int                       m0x2D8;    // +0x2D8
+        bool                      mInWeb;    // +0x2DC
+        u8                        m0x2DD;    // +0x2DD
+        bool                      mWasInWater;    // +0x2DE
+        int                       m0x2E0;    // +0x2E0
+        int                       m0x2E4;    // +0x2E4
+        int                       m0x2E8;    // +0x2E8
+        int                       m0x2EC;    // +0x2EC
+        int                       mHurtTime;    // +0x2F0
+        u8                        m0x2F4;    // +0x2F4
+        u8                        m0x2F5;    // +0x2F5
+        u8                        mInvulnerable;    // +0x2F6
+        bool                      mFireResistance;    // +0x2F7
+        u8                        m0x2F8;    // +0x2F8
+        int                       mFire;    // +0x2FC
+        bool                      mOnHotBlock;    // +0x300
+        int                       m0x304;    // +0x304
+        u8                        m0x308;    // +0x308
+        u8                        m0x309;    // +0x309
 
     public:
         int      mPortalCooldown;    // +0x30C
@@ -1052,102 +1100,102 @@ namespace MC3DSPluginFramework
         int      mInsidePortalTime;    // +0x320
 
     protected:
-        gstd::vector<gstd::type_unknown<>>     m0x324;    // +0x324
-        gstd::vector<gstd::type_unknown<>>     m0x330;    // +0x330
-        gstd::vector<gstd::type_unknown<>>     m0x33C;    // +0x33C
-        Entity                                *mRideEntity;    // +0x348
-        int                                    m0x34C;    // +0x34C
-        int                                    m0x350;    // +0x350
-        int                                    m0x354;    // +0x354
-        u8                                     m0x358;    // +0x358
-        u8                                     m0x359;    // +0x359
-        Entity                                *mFishingHookEntity;    // +0x35C
-        u8                                     m0x360;    // +0x360
-        u8                                     m0x361;    // +0x361
-        u8                                     m0x362;    // +0x362
-        u8                                     m0x363;    // +0x363
-        u8                                     m0x364;    // +0x364
-        float                                  m0x368;    // +0x368
-        Random                                 m0x36C;    // +0x36C
-        int                                    m0xD40;    // +0xD40
-        int                                    m0xD44;    // +0xD44
-        u8                                     m0xD48;    // +0xD48
-        bool                                   m0xD49;    // +0xD49
-        u8                                     m0xD4A;    // +0xD4A
-        bool                                   mRemoved;    // +0xD4B
-        u8                                     mGlobal;    // +0xD4C
-        u8                                     mAutonomous;    // +0xD4D
-        void                                  *m0xD50;    // +0xD50
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD54;    // +0xD54
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD58;    // +0xD58
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD5C;    // +0xD5C
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD60;    // +0xD60
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD64;    // +0xD64
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD68;    // +0xD68
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD6C;    // +0xD6C
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD70;    // +0xD70
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD74;    // +0xD74
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD78;    // +0xD78
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD7C;    // +0xD7C
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD80;    // +0xD80
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD84;    // +0xD84
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD88;    // +0xD88
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD8C;    // +0xD8C
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD90;    // +0xD90
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD94;    // +0xD94
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD98;    // +0xD98
-        gstd::unique_ptr<gstd::type_unknown<>> m0xD9C;    // +0xD9C
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDA0;    // +0xDA0
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDA4;    // +0xDA4
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDA8;    // +0xDA8
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDAC;    // +0xDAC
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDB0;    // +0xDB0
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDB4;    // +0xDB4
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDB8;    // +0xDB8
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDBC;    // +0xDBC
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDC0;    // +0xDC0
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDC4;    // +0xDC4
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDC8;    // +0xDC8
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDCC;    // +0xDCC
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDD0;    // +0xDD0
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDD4;    // +0xDD4
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDD8;    // +0xDD8
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDDC;    // +0xDDC
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDE0;    // +0xDE0
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDE4;    // +0xDE4
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDE8;    // +0xDE8
-        gstd::unique_ptr<gstd::type_unknown<>> m0xDEC;    // +0xDEC
-        int                                    m0xDF0;    // +0xDF0
-        int                                    m0xDF4;    // +0xDF4
-        u8                                     m0xDF8;    // +0xDF8
-        float                                  m0xDFC;    // +0xDFC
-        int                                    m0xE00;    // +0xE00
-        int                                    m0xE04;    // +0xE04
-        int                                    m0xE08;    // +0xE08
-        int                                    m0xE0C;    // +0xE0C
-        int                                    m0xE10;    // +0xE10
-        int                                    m0xE14;    // +0xE14
-        int                                    mRuntimeID[2];    // +0xE18
-        float                                  m0xE20;    // +0xE20
-        float                                  m0xE24;    // +0xE24
-        float                                  m0xE28;    // +0xE28
-        float                                  m0xE2C;    // +0xE2C
-        u8                                     m0xE30;    // +0xE30
-        int                                    m0xE34;    // +0xE34
-        int                                    m0xE38;    // +0xE38
-        int                                    m0xE3C;    // +0xE3C
-        int                                    m0xE40;    // +0xE40
-        gstd::unique_ptr<gstd::type_unknown<>> m0xE44;    // +0xE44
-        int                                    m0xE48;    // +0xE48
-        int                                    m0xE4C;    // +0xE4C
-        int                                    m0xE50;    // +0xE50
-        int                                    m0xE54;    // +0xE54
-        int                                    m0xE58;    // +0xE58
-        int                                    m0xE5C;    // +0xE5C
-        int                                    m0xE60;    // +0xE60
-        int                                    m0xE64;    // +0xE64
-        int                                    m0xE68;    // +0xE68
-        int                                    m0xE6C;    // +0xE6C
-        gstd::unique_ptr<gstd::type_unknown<>> m0xE70;    // +0xE70
+        gstd::vector<unknown_t<>>     m0x324;    // +0x324
+        gstd::vector<unknown_t<>>     m0x330;    // +0x330
+        gstd::vector<unknown_t<>>     m0x33C;    // +0x33C
+        Entity                       *mRideEntity;    // +0x348
+        int                           m0x34C;    // +0x34C
+        int                           m0x350;    // +0x350
+        int                           m0x354;    // +0x354
+        u8                            m0x358;    // +0x358
+        u8                            m0x359;    // +0x359
+        Entity                       *mFishingHookEntity;    // +0x35C
+        u8                            m0x360;    // +0x360
+        u8                            m0x361;    // +0x361
+        u8                            m0x362;    // +0x362
+        u8                            m0x363;    // +0x363
+        u8                            m0x364;    // +0x364
+        float                         m0x368;    // +0x368
+        Random                        m0x36C;    // +0x36C
+        int                           m0xD40;    // +0xD40
+        int                           m0xD44;    // +0xD44
+        u8                            m0xD48;    // +0xD48
+        bool                          m0xD49;    // +0xD49
+        u8                            m0xD4A;    // +0xD4A
+        bool                          mRemoved;    // +0xD4B
+        u8                            mGlobal;    // +0xD4C
+        u8                            mAutonomous;    // +0xD4D
+        void                         *m0xD50;    // +0xD50
+        gstd::unique_ptr<unknown_t<>> m0xD54;    // +0xD54
+        gstd::unique_ptr<unknown_t<>> m0xD58;    // +0xD58
+        gstd::unique_ptr<unknown_t<>> m0xD5C;    // +0xD5C
+        gstd::unique_ptr<unknown_t<>> m0xD60;    // +0xD60
+        gstd::unique_ptr<unknown_t<>> m0xD64;    // +0xD64
+        gstd::unique_ptr<unknown_t<>> m0xD68;    // +0xD68
+        gstd::unique_ptr<unknown_t<>> m0xD6C;    // +0xD6C
+        gstd::unique_ptr<unknown_t<>> m0xD70;    // +0xD70
+        gstd::unique_ptr<unknown_t<>> m0xD74;    // +0xD74
+        gstd::unique_ptr<unknown_t<>> m0xD78;    // +0xD78
+        gstd::unique_ptr<unknown_t<>> m0xD7C;    // +0xD7C
+        gstd::unique_ptr<unknown_t<>> m0xD80;    // +0xD80
+        gstd::unique_ptr<unknown_t<>> m0xD84;    // +0xD84
+        gstd::unique_ptr<unknown_t<>> m0xD88;    // +0xD88
+        gstd::unique_ptr<unknown_t<>> m0xD8C;    // +0xD8C
+        gstd::unique_ptr<unknown_t<>> m0xD90;    // +0xD90
+        gstd::unique_ptr<unknown_t<>> m0xD94;    // +0xD94
+        gstd::unique_ptr<unknown_t<>> m0xD98;    // +0xD98
+        gstd::unique_ptr<unknown_t<>> m0xD9C;    // +0xD9C
+        gstd::unique_ptr<unknown_t<>> m0xDA0;    // +0xDA0
+        gstd::unique_ptr<unknown_t<>> m0xDA4;    // +0xDA4
+        gstd::unique_ptr<unknown_t<>> m0xDA8;    // +0xDA8
+        gstd::unique_ptr<unknown_t<>> m0xDAC;    // +0xDAC
+        gstd::unique_ptr<unknown_t<>> m0xDB0;    // +0xDB0
+        gstd::unique_ptr<unknown_t<>> m0xDB4;    // +0xDB4
+        gstd::unique_ptr<unknown_t<>> m0xDB8;    // +0xDB8
+        gstd::unique_ptr<unknown_t<>> m0xDBC;    // +0xDBC
+        gstd::unique_ptr<unknown_t<>> m0xDC0;    // +0xDC0
+        gstd::unique_ptr<unknown_t<>> m0xDC4;    // +0xDC4
+        gstd::unique_ptr<unknown_t<>> m0xDC8;    // +0xDC8
+        gstd::unique_ptr<unknown_t<>> m0xDCC;    // +0xDCC
+        gstd::unique_ptr<unknown_t<>> m0xDD0;    // +0xDD0
+        gstd::unique_ptr<unknown_t<>> m0xDD4;    // +0xDD4
+        gstd::unique_ptr<unknown_t<>> m0xDD8;    // +0xDD8
+        gstd::unique_ptr<unknown_t<>> m0xDDC;    // +0xDDC
+        gstd::unique_ptr<unknown_t<>> m0xDE0;    // +0xDE0
+        gstd::unique_ptr<unknown_t<>> m0xDE4;    // +0xDE4
+        gstd::unique_ptr<unknown_t<>> m0xDE8;    // +0xDE8
+        gstd::unique_ptr<unknown_t<>> m0xDEC;    // +0xDEC
+        int                           m0xDF0;    // +0xDF0
+        int                           m0xDF4;    // +0xDF4
+        u8                            mPersistent;    // +0xDF8
+        float                         m0xDFC;    // +0xDFC
+        int                           m0xE00;    // +0xE00
+        int                           m0xE04;    // +0xE04
+        int                           m0xE08;    // +0xE08
+        int                           m0xE0C;    // +0xE0C
+        int                           m0xE10;    // +0xE10
+        int                           m0xE14;    // +0xE14
+        RuntimeID                     mRuntimeID;    // +0xE18
+        float                         m0xE20;    // +0xE20
+        float                         m0xE24;    // +0xE24
+        float                         m0xE28;    // +0xE28
+        float                         m0xE2C;    // +0xE2C
+        u8                            m0xE30;    // +0xE30
+        int                           m0xE34;    // +0xE34
+        int                           m0xE38;    // +0xE38
+        int                           m0xE3C;    // +0xE3C
+        int                           m0xE40;    // +0xE40
+        gstd::unique_ptr<unknown_t<>> m0xE44;    // +0xE44
+        int                           m0xE48;    // +0xE48
+        int                           m0xE4C;    // +0xE4C
+        int                           m0xE50;    // +0xE50
+        int                           m0xE54;    // +0xE54
+        int                           m0xE58;    // +0xE58
+        int                           m0xE5C;    // +0xE5C
+        int                           m0xE60;    // +0xE60
+        int                           m0xE64;    // +0xE64
+        int                           m0xE68;    // +0xE68
+        int                           mEntityNameHash;    // +0xE6C
+        gstd::unique_ptr<unknown_t<>> m0xE70;    // +0xE70
     };
 }    // namespace MC3DSPluginFramework

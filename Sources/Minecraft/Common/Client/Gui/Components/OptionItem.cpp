@@ -48,10 +48,10 @@ namespace MC3DSPluginFramework
 
     // FUN_0x6A81F0
     // +0x5C
-    bool OptionItem::Unknown19()
+    bool OptionItem::hasFocus()
     {
         for (auto &c : mChildren)
-            if (c->Unknown19())
+            if (c->hasFocus())
                 return true;
 
         return false;
@@ -66,7 +66,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x1A0468
     // +0x6C
-    void OptionItem::drawOutline(int offset)
+    void OptionItem::drawSelected(int offset)
     {
         return;
     }
@@ -85,7 +85,7 @@ namespace MC3DSPluginFramework
 
         // ゲーム内の関数には無駄な処理がある
 
-        return Localization::get(mOption->second, nullptr);
+        return I18n::get(mOption->second, nullptr);
     }
 
     // FUN_0x6A804C

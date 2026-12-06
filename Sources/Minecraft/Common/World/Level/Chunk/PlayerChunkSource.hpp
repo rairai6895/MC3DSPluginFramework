@@ -1,12 +1,12 @@
 #pragma once
 
-#include "UnknownChunkSource.hpp"
+#include "ChunkViewSource.hpp"
 
 namespace MC3DSPluginFramework
 {
     class Player;
 
-    class PlayerChunkSource : public UnknownChunkSource
+    class PlayerChunkSource : public ChunkViewSource
     {
         USE_GAME_ALLOCATOR
     public:

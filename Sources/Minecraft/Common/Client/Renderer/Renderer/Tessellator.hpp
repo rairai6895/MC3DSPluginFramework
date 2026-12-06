@@ -24,10 +24,14 @@ namespace MC3DSPluginFramework
 
         void begin(int mode, int maxVertices);
         void begin(int maxVertices);
+        void beginOverride();
         Mesh end(const char *debugName, bool temporary);
+        Mesh endOverride(const char *debugName, bool temporary);
+        void endOverrideAndDraw(MaterialPtr &mat, TexturePtr &tex);
         void clear();
-        void draw(MaterialPtr &materialPtr);
-        void draw(MaterialPtr &materialPtr, TexturePtr &texturePtr);
+        void draw(MaterialPtr &mat);
+        void draw(MaterialPtr &mat, TexturePtr &tex);
+        void draw(MaterialPtr &mat, TexturePtr &tex1, TexturePtr &tex2, TexturePtr &tex3);
         void drawCube();
         void color(int r, int g, int b, int a);
         void color(float r, float g, float b, float a);
@@ -55,7 +59,7 @@ namespace MC3DSPluginFramework
         gstd::string mUnk1;    // +0x4
         int          mUnk2;    // +0x8
 
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk3;    // +0xC
+        unknown_map_t mUnk3;    // +0xC
 
         char        mIndexPhase;    // +0x28
         int         mIndexSize;    // +0x2C

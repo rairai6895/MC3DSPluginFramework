@@ -39,8 +39,7 @@ namespace MC3DSPluginFramework
             if (index == 2)
                 return z;
 
-            LOG("Invalid index for Vec3, valid is [0,2]", false, 0);
-
+            ASSERT_FALSE("Invalid index for Vec3, valid is [0,2]");
             return x;
         }
 
@@ -55,8 +54,7 @@ namespace MC3DSPluginFramework
             if (index == 2)
                 return z;
 
-            LOG("Invalid index for Vec3, valid is [0,2]", false, 0);
-
+            ASSERT_FALSE("Invalid index for Vec3, valid is [0,2]");
             return x;
         }
 
@@ -116,6 +114,16 @@ namespace MC3DSPluginFramework
             return { this->x - v, this->y - v, this->z - v };
         }
 
+        Vec3 operator*(const Vec3 &other)
+        {
+            return { this->x * other.x, this->y * other.y, this->z * other.z };
+        }
+
+        Vec3 operator*(T v)
+        {
+            return { this->x * v, this->y * v, this->z * v };
+        }
+
         bool operator==(const Vec3 &other) const
         {
             return (this->x == other.x) && (this->y == other.y) && (this->z == other.z);
@@ -143,8 +151,10 @@ namespace MC3DSPluginFramework
         Vec3<float> &operator-=(float v);
         Vec3<float>  operator+(const Vec3<float> &other);
         Vec3<float>  operator+(float v);
-        Vec3         operator-(const Vec3<float> &other);
-        Vec3         operator-(float v);
+        Vec3<float>  operator-(const Vec3<float> &other);    // FUN_0x71DC98
+        Vec3<float>  operator-(float v);
+        Vec3<float>  operator*(const Vec3<float> &other);
+        Vec3<float>  operator*(float v);
         bool         operator==(const Vec3<float> &other) const;
         float        length() const;
     };

@@ -1,5 +1,7 @@
 #pragma once
 
+#include "../Entity/UniqueID.hpp"
+#include "../Level/Block/BlockData.hpp"
 #include "Minecraft/Common/NBT/CompoundTag.hpp"
 #include "Minecraft/Helper/GameEnums.hpp"
 
@@ -13,6 +15,9 @@ namespace MC3DSPluginFramework
 
     class Item;
     class Block;
+    class Level;
+    class LocalPlayer;
+    class Entity;
 
     // "C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\src\\common\\world\\item\\ItemInstance.cpp"
     // "C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\project\\3DS\\..\\..\\src\\common\\world/item/ItemInstance.h"
@@ -39,8 +44,15 @@ namespace MC3DSPluginFramework
         ItemInstance &operator=(const ItemInstance &other);
         ItemInstance &operator=(ItemInstance &&other) noexcept;
 
+        operator bool() const
+        {
+            return mUnk1 && mItem && !isNull();
+        }
+
+        void load(const CompoundTag &tag);
+
         bool                          isType(const Item *type) const;
-        u16                           getAuxValue();
+        u16                           getAuxValue() const;
         void                          setAuxValue(u16 set);
         gstd::unique_ptr<CompoundTag> toNbt() const;
         void                          init(u16 id, u8 count, u16 dataValue);
@@ -50,20 +62,37 @@ namespace MC3DSPluginFramework
         void                          setStackSize(u8 inCount);
         u16                           getId() const;
         bool                          isNull() const;
-        bool                          isArmor() const;
-        bool                          isWearableItem() const;
-        u8                            getSlotForItem() const;
-        ItemInstance                 &setNull();
-        int                           getBaseRepairCost() const;
-        bool                          isEnchanted() const;
-        gstd::vector<EnchantStatus>   getEnchants() const;
-        void                          setEnchants(const gstd::vector<EnchantStatus> &enchants);
-        gstd::string                  getName() const;
-        gstd::string                  getNoFormatedName() const;
-        gstd::string                  getRawName() const;
-        bool                          isNamed() const;
-        gstd::string                  givenName() const;
-        void                          setName(gstd::string name);
+        short                         getMaxDamage() const;
+        bool                          isDamaged() const;
+        bool                          hasGlint() const;
+        int                           getShape() const;
+        void                         *getIcon(float animFrame, int p2) const;
+
+        bool                        isArmor() const;
+        bool                        isWearableItem() const;
+        u8                          getSlotForItem() const;
+        ItemInstance               &setNull();
+        bool                        hasNbt() const;
+        void                        setNbt(gstd::unique_ptr<CompoundTag> set);
+        void                        setMapNameIndexTag(int set);
+        UniqueID                    getMapUUID();
+        int                         getBaseRepairCost() const;
+        bool                        isEnchanted() const;
+        gstd::vector<EnchantStatus> getEnchants() const;
+        void                        setEnchants(const gstd::vector<EnchantStatus> &enchants);
+        gstd::string                getName() const;
+        gstd::string                getNoFormatedName() const;
+        gstd::string                getRawName() const;
+        bool                        isNamed() const;
+        gstd::string                givenName() const;
+        void                        setName(gstd::string name);
+
+        void hurtAndBreak(short damage, Entity *e);
+        void mineBlock(BlockID id, int x, int y, int z, Entity *e);
+        bool canDestroy(const Block &block);
+        bool canDestroySpecial(const Block &block);
+
+        void FUN_001d0de0(Level *level, LocalPlayer *player, int p3, int p4);
 
     public:
         u8                            mCount;    // +0x0
@@ -75,7 +104,7 @@ namespace MC3DSPluginFramework
         u16                           mCategory;    // +0x14
         u16                           mNumber;    // +0x16
         gstd::vector<Block *>         mUnk2;    // +0x18
-        gstd::vector<Block *>         mUnk3;    // +0x24
+        gstd::vector<Block *>         mCanDestroy;    // +0x24
     };
 
     struct ArmorSlots

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Minecraft/gctr/gctr.hpp"
+#include "Minecraft/src-deps/3DS/nn/os/os_CriticalSection.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -15,13 +16,13 @@ namespace MC3DSPluginFramework
         // FUN_0x123168
         void lock()
         {
-            mLock.lock();
+            mLock.Lock();
         }
 
         // FUN_0x1231A8
         void unlock()
         {
-            mLock.unlock();
+            mLock.Unlock();
         }
 
         // FUN_0x119C54
@@ -51,7 +52,7 @@ namespace MC3DSPluginFramework
 
                 if (mStrongCount == 0 && mWeakCount == 0 && mAlloced)
                 {
-                    AllocatorMutex.lock();
+                    AllocatorMutex.Lock();
 
                     if (mFreePrev)
                     {
@@ -70,7 +71,7 @@ namespace MC3DSPluginFramework
                     *(ControllBlock **)(0xA32AAC + 4) = this;
 
                     mAlloced = false;
-                    AllocatorMutex.unlock();
+                    AllocatorMutex.Unlock();
                     return;
                 }
             }
@@ -102,7 +103,7 @@ namespace MC3DSPluginFramework
                     return false;
                 }
 
-                AllocatorMutex.lock();
+                AllocatorMutex.Lock();
 
                 if (mFreePrev)
                 {
@@ -120,7 +121,7 @@ namespace MC3DSPluginFramework
                 *(ControllBlock **)(0xA32AAC + 4) = this;
 
                 mAlloced = false;
-                AllocatorMutex.unlock();
+                AllocatorMutex.Unlock();
                 return true;
             }
             return false;
@@ -153,13 +154,13 @@ namespace MC3DSPluginFramework
         }
 
     private:
-        static inline gctr::RecursiveLock &AllocatorMutex = *(gctr::RecursiveLock *)0xAC6E84;
+        static inline nn::os::CriticalSection &AllocatorMutex = *(nn::os::CriticalSection *)0xAC6E84;
 
-        u32                 mStrongCount;
-        u32                 mWeakCount;
-        bool                mAlloced;
-        ControllBlock      *mFreePrev;
-        ControllBlock      *mFreeNext;
-        gctr::RecursiveLock mLock;
+        u32                     mStrongCount;
+        u32                     mWeakCount;
+        bool                    mAlloced;
+        ControllBlock          *mFreePrev;
+        ControllBlock          *mFreeNext;
+        nn::os::CriticalSection mLock;
     };
 }    // namespace MC3DSPluginFramework

@@ -36,4 +36,10 @@ namespace MC3DSPluginFramework
     {
         return reinterpret_cast<int (*)(Options *, const Option &)>(0x62FCDC)(this, option);
     }
+
+    // FUN_0x72D77C
+    gstd::string Options::getUsername()
+    {
+        return mUsername;
+    }
 }    // namespace MC3DSPluginFramework

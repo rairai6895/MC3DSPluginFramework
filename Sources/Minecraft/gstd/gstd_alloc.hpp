@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Minecraft/Common/Heap.hpp>
+#include <new>
 #include <types.h>
 #include <utility>
 
@@ -15,7 +16,6 @@ public:                                               \
     {                                                 \
         return p;                                     \
     }                                                 \
-                                                      \
     void operator delete(void *p)                     \
     {                                                 \
         MC3DSPluginFramework::gstd::free(p);          \

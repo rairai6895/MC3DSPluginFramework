@@ -64,54 +64,54 @@ namespace MC3DSPluginFramework
         virtual void Unknown2();
         virtual void setMaxStackSize(u8 set);
         virtual void setMotion(u16 set);
-        virtual void Unknown4() = delete;    // +0x18
-        virtual void Unknown5() = delete;    // +0x1C
-        virtual void Unknown6();
-        virtual void Unknown7() = delete;    // +0x24
-        virtual void Unknown8() = delete;    // +0x28
-        virtual void setCantPlace(u8 set);
-        virtual void Unknown10(u8 set);
-        virtual void setGlint(bool set);
-        virtual void Unknown11(u8 set);
-        virtual int  Unknown12();
-        virtual void Unknown13() = delete;    // +0x40
-        virtual int  Unknown14();
-        virtual int  Unknown15();
-        virtual u8   Unknown16();
-        virtual u16  getMaxDurability();
-        virtual int  Unknown18();
-        virtual bool Unknown19();
+        virtual void setStackedByData() = delete;    // +0x18
+        virtual void setMaxDamage()     = delete;    // +0x1C
+        virtual void setHandEquipped();
+        virtual void setUseAnimation()   = delete;    // +0x24
+        virtual void setMaxUseDuration() = delete;    // +0x28
+        virtual void setRequiresWorldBuilder(u8 set);
+        virtual void setExplodable(u8 set);
+        virtual void setIsGlint(bool set);
+        virtual void setShouldDespawn(u8 set);
+        virtual int  getBlockShape();
+        virtual void canBeDepleted() = delete;    // +0x40
+        virtual bool canDestroySpecial(const Block &block);
+        virtual int  getLevelDataForAuxValue();
+        virtual u8   isStackedByData();
+        virtual u16  getMaxDamage() const;
+        virtual int  getAttackDamage();
+        virtual bool isHandEquipped();
         virtual bool isArmor();
-        virtual void Unknown21() = delete;    // +0x60
+        virtual void isDye() = delete;    // +0x60
         virtual bool hasGlint(const ItemInstance &itemInstance) const;
-        virtual int  Unknown22();
+        virtual int  isThrowable();
         virtual bool canDestroyInCreative() const;
-        virtual bool isTnt() const;
-        virtual int  Unknown23();
-        virtual int  Unknown24();
-        virtual void Unknown25() = delete;    // +0x7C
-        virtual int  Unknown26();
-        virtual u16  getEnchantValue() const;
-        virtual bool isBook() const;
-        virtual int  Unknown27();
-        virtual void Unknown28() = delete;    // +0x90
+        virtual bool isDestructive() const;
+        virtual int  isLiquidClipItem();
+        virtual int  requiresInteract();
+        virtual void appendFormattedHovertext() = delete;    // +0x7C
+        virtual int  isValidRepairItem();
+        virtual u16  getEnchantSlot() const;
+        virtual bool getEnchantValue() const;
+        virtual int  isComplex();
+        virtual void isValidAuxValue() = delete;    // +0x90
 
         // FUN_0x71B5F0
         // +0x94
-        virtual int Unknown29(int);    // 耐久値バー系？
+        virtual int getDamageChance(int);    // 耐久値バー系？
 
-        virtual int   Unknown30();
-        virtual Color getColor();
-        virtual int   Unknown32();
+        virtual int   uniqueAuxValues();
+        virtual Color getColor(const ItemInstance &itemInstance);
+        virtual int   isTintable();
 
         // FUN_0x71BCCC
         // +0xA4
         virtual ItemInstance &use(const ItemInstance &itemInstance, Entity *e);
 
-        virtual int Unknown33();
+        virtual int dispense();
 
         // +0xAC
-        virtual void Unknown34(ItemInstance &, u32, u32);
+        virtual void useTimeDepleted(ItemInstance &, u32, u32);
 
         // +0xB0
         virtual void releaseUsing(ItemInstance &itemInstance, Entity *user, int durationLeft);
@@ -120,76 +120,78 @@ namespace MC3DSPluginFramework
 
         // FUN_0x71C104
         // +0xB8
+        // hurtEnemy
         virtual void onCritical(ItemInstance &, int unused, Entity *);    // 耐久値を2減らす
 
-        virtual int Unknown36();
+        virtual int  interactEnemy(Entity *, Entity *);
+        virtual bool mineBlock(ItemInstance &itemInstance, BlockID id, int x, int y, int z, Entity *e);
 
-        // FUN_0x71C11C
-        // +0xC0
-        virtual bool onBlockDestroyed(ItemInstance &, const BlockData &target);
-
-        virtual gstd::string getName();
+        virtual gstd::string buildDescriptionName();
 
         // FUN_0x71B858
         // +0xC8
-        virtual gstd::string getEnchantmentName(const ItemInstance &);    // 0x9D2C9C
+        virtual gstd::string buildEffectDescriptionName(const ItemInstance &);    // 0x9D2C9C
 
         // FUN_0x71B13C
         // +0xCC
-        virtual void Unknown38(u32, u32);
+        virtual void vFunc0xCC(u32, u32);
 
         // FUN_0x71B49C
         // +0xD0
-        virtual void Unknown39(u32, u32);
+        virtual void vFunc0xD0(u32, u32);
 
+        // +0xD4
         virtual u8   getMaxStackSize(const ItemInstance &itemInstance) const;
-        virtual void Unknown40();
-        virtual void Unknown41();
-        virtual int  Unknown42();
-        virtual int  Unknown43();
+        virtual void vFunc0xD8(ItemInstance &instance, Level *level, LocalPlayer *player, int p3, int p4);
+        virtual void vFunc0xDC();
+        virtual int  getCooldownType();
+        virtual int  getCooldownTime();
 
         // +0xE8
-        virtual gstd::string Unknown44(Entity *);
+        virtual gstd::string vFunc0xE8(Entity *);
 
-        virtual int  getAnimationFrameFor();
+        // +0xEC
+        virtual int getAnimationFrameFor(Player *);
+
+        // +0xF0
         virtual bool isBlock();
 
         // FUN_0x71BFF8
         // +0xF4
-        virtual void *getIcon(int p1);
+        virtual void *getIcon(float animFrame, int p2) const;
 
-        virtual int Unknown48();
+        virtual int vFunc0xF8();
 
-        virtual bool Unknown49();
+        virtual bool vFunc0xFC();
 
         // FUN_0x71B80C
         // +0x100
-        virtual bool Unknown50(Entity *e, ItemInstance &itemInstance, const HitResult::BlockFace &face, const BlockPos &pos);
+        virtual bool vFunc0x100(Entity *e, ItemInstance &itemInstance, const BlockFace &face, const BlockPos &pos);
 
-        virtual bool calculatePlacement(const ItemInstance &, Entity *, const HitResult::BlockFace &face, const BlockPos &);
+        // +0x104
+        virtual bool calculatePlacement(const ItemInstance &, Entity *, const BlockFace &face, const BlockPos &);
 
         // FUN_0x71BEF8
         // +0x108
         virtual bool placeBlock(ItemInstance &, Entity *, const BlockPos &);
 
-        virtual void Unknown51() = delete;    // +0x10C
-        virtual void Unknown52() = delete;    // +0x110
+        virtual void vFunc0x10C() = delete;    // +0x10C
 
         u8           mMaxStackSize;    // +0x4
         gstd::string mAtlasName;    // +0x8
         int          m0xC;    // +0xC
-        u8           m0x10;    // +0x10
+        u8           mIsAnimated;    // +0x10
         u16          mItemId;    // +0x12
         gstd::string mDescriptionId;    // +0x14
         gstd::string m0x18;    // +0x18
         u8           m0x1C;    // +0x1C
-        u16          mMaxDurability;    // +0x1E
+        u16          mMaxDamage;    // +0x1E
         bool         mGlint;    // +0x20
         bool         m0x21;    // +0x21
         bool         m0x22;    // +0x22
-        bool         mCantPlace;    // +0x23
+        bool         mRequiresWorldBuilder;    // +0x23
         int          mMaxDuration;    // +0x24
-        u8           m0x28;    // +0x28
+        u8           mExplodable;    // +0x28
         u8           m0x29;    // +0x29
         u8           m0x2A;    // +0x2A
         u8           m0x2B;    // +0x2B
@@ -224,7 +226,6 @@ namespace MC3DSPluginFramework
         int          m0xA8;    // +0xA8
 
     public:
-        static inline const Item *
-            totem = *(Item **)0xA3421C;
+        static inline const Item *totem = *(Item **)0xA3421C;
     };
 }    // namespace MC3DSPluginFramework

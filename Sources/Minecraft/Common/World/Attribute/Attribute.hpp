@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Minecraft/Common/Util/BoxedPtr.hpp"
+#include "Minecraft/gstd/gstd_multimap.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -29,16 +30,14 @@ namespace MC3DSPluginFramework
         Attribute(gstd::string name, bool unknown1, bool unknown2) :
             mUnk1(unknown1), mUnk2(unknown2), mName(name)
         {
-            if (name.empty())
-                LOG("Attribute Name cannot be empty", !name.empty(), 0);
-
-            auto &mAttributesMap = reinterpret_cast<gstd::map<gstd::string, const Attribute *> &(*)()>(0x3AD008)();
+            ASSERT(!name.empty(), "Attribute Name cannot be empty");
+            auto &mAttributesMap = reinterpret_cast<gstd::multimap<gstd::string, const Attribute *> &(*)()>(0x3AD008)();
             addAttribute(mAttributesMap, name, this);
         }
 
-        static void addAttribute(gstd::map<gstd::string, const Attribute *> &mAttributesMap, gstd::string name, const Attribute *add)
+        static void addAttribute(gstd::multimap<gstd::string, const Attribute *> &mAttributesMap, gstd::string name, const Attribute *add)
         {
-            reinterpret_cast<void (*)(gstd::map<gstd::string, const Attribute *> &, gstd::string, const Attribute *)>(0x3ACB6C)(mAttributesMap, name, add);
+            reinterpret_cast<void (*)(gstd::multimap<gstd::string, const Attribute *> &, gstd::string, const Attribute *)>(0x3ACB6C)(mAttributesMap, name, add);
         }
 
     private:

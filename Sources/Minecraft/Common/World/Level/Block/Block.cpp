@@ -1,4 +1,6 @@
 #include "Block.hpp"
+#include "../../Entity/Player/Player.hpp"
+#include "../BlockPos.hpp"
 #include "../BlockSource.hpp"
 #include "../Material/Material.hpp"
 
@@ -24,6 +26,13 @@ namespace MC3DSPluginFramework
         blockPos = { pos.x, pos.y, pos.z + 1 };
         if (mUnk6)
             scheduleTick(bs, blockPos, bs->getBlock(blockPos), -1);
+    }
+
+    // FUN_0x71ED44
+    // +0xD4
+    bool Block::setPlacedBlockState(Entity *e, const BlockPos &pos, DataID data)
+    {
+        return e->getRegion().setBlockAndData(pos, BlockData::AIR, (int)UpdateFlag::Default, e);
     }
 
 }    // namespace MC3DSPluginFramework

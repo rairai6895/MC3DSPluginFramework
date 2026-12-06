@@ -22,7 +22,7 @@ namespace MC3DSPluginFramework
             // n < 1
             if (!(n > 0))
             {
-                LOG("Can't generate a number in [0,0)", n > 0, 0);
+                ASSERT(n > 0, "Can't generate a number in [0,0)");
 
                 if (n == 0)
                     return 0;

@@ -14,8 +14,8 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x17F370
-    ChunkSource::ChunkSource(Dimension *dimension, int p1) :
-        mUnk1(p1),
+    ChunkSource::ChunkSource(Dimension *dimension, int chunkSide) :
+        mChunkSide(chunkSide),
         mParent(nullptr),
         mLevel(dimension ? dimension->getLevel() : nullptr),
         mDimension(dimension),
@@ -25,7 +25,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x17F3B0
     ChunkSource::ChunkSource(ChunkSource *parent) :
-        mUnk1(parent->mUnk1),
+        mChunkSide(parent->mChunkSide),
         mParent(parent),
         mLevel(parent->mLevel),
         mDimension(parent->mDimension),
@@ -35,16 +35,33 @@ namespace MC3DSPluginFramework
 
     // FUN_0x17F3E4
     ChunkSource::ChunkSource(gstd::unique_ptr<ChunkSource> &&parent) :
-        mUnk1(parent->mUnk1),
+        mChunkSide(parent->mChunkSide),
         mLevel(parent->mLevel),
         mDimension(parent->mDimension),
         mParent(parent.get()),
         mUnk2(nullptr)
     {
-        if (!parent)
-            LOG("Don't pass an empty pointer dude", parent, 0);
-
+        ASSERT(parent, "Don't pass an empty pointer dude");
         this->mUnk2 = std::move(parent);
+    }
+
+    // FUN_0x17E804
+    LevelChunk *ChunkSource::getAvailableChunk(const ChunkPos &pos)
+    {
+        LevelChunk *lc = getChunk(pos);
+        return (lc && lc->getState() >= 6) ? lc : nullptr;
+    }
+
+    // FUN_0x17E838
+    LevelChunk *ChunkSource::getGeneratedChunk(const ChunkPos &pos)
+    {
+        LevelChunk *lc = getChunk(pos);
+        return (lc && lc->getState() >= 2) ? lc : nullptr;
+    }
+
+    int ChunkSource::getChunkSide()
+    {
+        return mChunkSide;
     }
 
     // FUN_0x17E660
@@ -72,7 +89,7 @@ namespace MC3DSPluginFramework
     // +0x14
     bool ChunkSource::postProcess()
     {
-        LOG("This chunk source can't postprocess, but can load?", false, 0);
+        ASSERT_FALSE("This chunk source can't postprocess, but can load?");
         return true;
     }
 
@@ -115,8 +132,7 @@ namespace MC3DSPluginFramework
         if (mParent)
             return mParent->getStructureTag();
 
-        LOG("Invalid call: this top-level ChunkSource has no parent but can't load structure tags", false, 0);
-
+        ASSERT_FALSE("Invalid call: this top-level ChunkSource has no parent but can't load structure tags");
         return gstd::make_unique<CompoundTag>();
     }
 
@@ -130,7 +146,7 @@ namespace MC3DSPluginFramework
             return;
         }
 
-        LOG("Invalid call: this top-level ChunkSource has no parent but can't save structure tags", mParent, 0);
+        ASSERT(mParent, "Invalid call: this top-level ChunkSource has no parent but can't save structure tags");
     }
 
     // FUN_0x17D508
@@ -167,11 +183,9 @@ namespace MC3DSPluginFramework
 
     // FUN_0x17E4F8
     // +0x44
-    gstd::map<ChunkPos, ChunkRefCount> &ChunkSource::getStoredChunks()
+    gstd::multimap<ChunkPos, ChunkRefCount> &ChunkSource::getStoredChunks()
     {
-        if (!(mParent != nullptr))
-            LOG("Method not implementable here", mParent != nullptr, 0);
-
+        ASSERT(mParent != nullptr, "Method not implementable here");
         return mParent->getStoredChunks();
     }
 

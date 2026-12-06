@@ -8,20 +8,22 @@ namespace MC3DSPluginFramework
     class NinePatchLayer;
     class MinecraftGame;
 
-    class GuiElement_UnknownClass1
+    // 仮名
+    class ILocalizable
     {
     public:
-        GuiElement_UnknownClass1()
+        ILocalizable()
         {
-            reinterpret_cast<GuiElement_UnknownClass1 *(*)(GuiElement_UnknownClass1 *)>(0x26DAC8)(this);
+            reinterpret_cast<ILocalizable *(*)(ILocalizable *)>(0x26DAC8)(this);
         }
 
-        virtual ~GuiElement_UnknownClass1()
+        virtual ~ILocalizable()
         {
-            reinterpret_cast<void (*)(GuiElement_UnknownClass1 *)>(0x26DC20)(this);
+            reinterpret_cast<void (*)(ILocalizable *)>(0x26DC20)(this);
         }
 
-        virtual void GuiElement_UnknownClass1_Unknown1()
+        // FUN_0x26DAC4
+        virtual void handleLanguageChanged()
         {
             return;
         }
@@ -29,7 +31,7 @@ namespace MC3DSPluginFramework
     private:
     };
 
-    class GuiElement : public GuiComponent, public GuiElement_UnknownClass1
+    class GuiElement : public GuiComponent, public ILocalizable
     {
         USE_GAME_ALLOCATOR
     public:
@@ -47,28 +49,28 @@ namespace MC3DSPluginFramework
         virtual void render(MinecraftGame *minecraftGame, int touchX, int touchY);
         virtual void Unknown5(MinecraftGame *minecraftGame, int touchX, int touchY);
         virtual void Unknown6();
-        virtual bool onTouchDown(MinecraftGame *minecraftGame, int touchX, int touchY);
-        virtual bool onTouchRelease(MinecraftGame *minecraftGame, int touchX, int touchY);
-        virtual void Unknown9(MinecraftGame *minecraftGame, int touchX, int touchY);
-        virtual void Unknown10(MinecraftGame *minecraftGame, int x, int y);
-        virtual void Unknown11() = delete;    // +0x38
-        virtual void Unknown12(MinecraftGame *minecraftGame, int p2);
-        virtual void Unknown13(MinecraftGame *minecraftGame, int x, int y);
-        virtual void Unknown14() = delete;    // +0x44
-        virtual bool onBack(MinecraftGame *minecraftGame, int p2);
-        virtual void Unknown16() = delete;    // +0x4C
-        virtual bool isInside(int x, int y);
-        virtual bool Unknown17();
-        virtual void Unknown18() = delete;    // +0x58
-        virtual bool Unknown19();
-        virtual void Unknown20() = delete;    // +0x60
-        virtual void Unknown21() = delete;    // +0x64
+        virtual bool pointerPressed(MinecraftGame *minecraftGame, int touchX, int touchY);
+        virtual bool pointerReleased(MinecraftGame *minecraftGame, int touchX, int touchY);
+        virtual void focusedMouseClicked(MinecraftGame *minecraftGame, int touchX, int touchY);
+        virtual void focusedMouseReleased(MinecraftGame *minecraftGame, int x, int y);
+        virtual void handleButtonPress() = delete;    // +0x38
+        virtual void handleButtonRelease(MinecraftGame *minecraftGame, int p2);
+        virtual void handleTextChar(MinecraftGame *minecraftGame, const gstd::string &p1, bool p2);
+        virtual void handleCaretLocation() = delete;    // +0x44
+        virtual bool backPressed(MinecraftGame *minecraftGame, int p2);
+        virtual void setKeyboardHeight() = delete;    // +0x4C
+        virtual bool pointInside(int x, int y);
+        virtual bool suppressOtherGUI();
+        virtual void setTextboxText() = delete;    // +0x58
+        virtual bool hasFocus();
+        virtual void setFocus()                      = delete;    // +0x60
+        virtual void handleControllerDirectionHeld() = delete;    // +0x64
         virtual int  getHeight();
-        virtual void drawOutline(int offset);
-        virtual void Unknown22(int p1) {}    // +0x70
-        virtual void Unknown23();
+        virtual void drawSelected(int offset);
+        virtual void drawPressed(int p1) {}    // +0x70
+        virtual void drawSliderSelected();
         virtual void onSelectedChanged();
-        virtual bool Unknown25();
+        virtual bool hasChildren();
 
     public:
         // FUN_0x1524B8
@@ -86,8 +88,10 @@ namespace MC3DSPluginFramework
 
     protected:
         // 0x996958
-
+    public:
         bool mActive;    // +0x8
+
+    protected:
         bool mVisible;    // +0x9
 
     public:

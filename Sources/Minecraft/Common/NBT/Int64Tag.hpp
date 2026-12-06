@@ -8,12 +8,12 @@ namespace MC3DSPluginFramework
     {
         USE_GAME_ALLOCATOR
     public:
-        Int64Tag(long long value) :
+        Int64Tag(s64 value) :
             mValue(value)
         {
             *(u32 *)this = 0x9D0BF8;
         }
 
-        long long mValue;
+        s64 mValue;
     };
 }    // namespace MC3DSPluginFramework

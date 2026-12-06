@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Block/BlockData.hpp"
 #include "BlockEntity/BlockEntity.hpp"
 #include "Minecraft/gstd/gstd.hpp"
 
@@ -8,53 +9,51 @@ namespace MC3DSPluginFramework
     class BlockSource;
     class LevelChunk;
     class BlockEntity;
+    class Entity;
 
-    // 多分
     class BlockSourceListener
     {
     public:
         virtual ~BlockSourceListener() = default;
 
-        // onStartListen?
         // FUN_0x3B52B4
         // +0x8
-        virtual void Unknown1(BlockSource &region)
+        virtual void onSourceCreated(BlockSource &source)
         {
             return;
         }
 
-        // onStopListen?
         // FUN_0x3B52B8
         // +0xC
-        virtual void Unknown2(BlockSource &region)
+        virtual void onSourceDestroyed(BlockSource &source)
         {
             return;
         }
 
         // FUN_0x3B52A8
         // +0x10
-        virtual void areaChanged(BlockSource &region, const BlockPos &pos)
+        virtual void onAreaChanged(BlockSource &source, const BlockPos &min, const BlockPos &max)
         {
             return;
         }
 
         // FUN_0x3B52AC
         // +0x14
-        virtual void blockChanged(BlockSource &region, const BlockPos &pos, BlockData newData, BlockData oldData, int p5, Entity *e)
+        virtual void onBlockChanged(BlockSource &source, const BlockPos &pos, BlockData block, BlockData prev, char updateFlags, Entity *placer)
         {
             return;
         }
 
         // FUN_0x3B52BC
         // +0x18
-        virtual void brightnessChanged(BlockSource &region, const BlockPos &p2)
+        virtual void onBrightnessChanged(BlockSource &source, const BlockPos &pos)
         {
-            areaChanged(region, p2);
+            onAreaChanged(source, pos, pos);
         }
 
         // FUN_0x3B52CC
         // +0x1C
-        virtual void blockEntityChanged()
+        virtual void onBlockEntityChanged()
         {
             return;
         }
@@ -68,14 +67,14 @@ namespace MC3DSPluginFramework
 
         // FUN_0x3B52D0
         // +0x24
-        virtual gstd::unique_ptr<BlockEntity> blockEntityRemoved(BlockSource &region, gstd::unique_ptr<BlockEntity> &&be)
+        virtual gstd::unique_ptr<BlockEntity> onBlockEntityRemoved(BlockSource &source, gstd::unique_ptr<BlockEntity> te)
         {
-            return std::move(be);    // 処理がなかったらそのまま返す仕様にしてるのかも
+            return std::move(te);    // 処理がなかったらそのまま返す仕様にしてるのかも
         }
 
         // FUN_0x3B52A4
         // +0x28
-        virtual void blockEvent()
+        virtual void onBlockEvent(BlockSource &source, int x, int y, int z, int, int)
         {
             return;
         }
@@ -93,7 +92,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x221A20
         // +0x30
-        virtual void *addParticle(int id, const Vec3<float> &pos, const Vec3<float> &velocity, int data)
+        virtual void *onAddParticle(int id, const Vec3<float> &pos, const Vec3<float> &velocity, int data)
         {
             return nullptr;
         }
@@ -106,21 +105,21 @@ namespace MC3DSPluginFramework
 
         // FUN_0x221A2C
         // +0x3C
-        virtual void entityAdded(Entity *e)
+        virtual void onEntityAdded(Entity *e)
         {
             return;
         }
 
         // FUN_0x221A48
         // +0x40
-        virtual void entityRemoved(Entity *e)
+        virtual void onEntityRemoved(Entity *e)
         {
             return;
         }
 
         // FUN_0x221A30
         // +0x44
-        virtual void onNewChunk(Entity *e, LevelChunk *lc)
+        virtual void onNewChunkFor(Entity *e, LevelChunk *lc)
         {
             return;
         }
@@ -141,7 +140,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x221A50
         // +0x50
-        virtual void Unknown7()
+        virtual void onLevelDestruction()
         {
             return;
         }
@@ -155,7 +154,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x221A3C
         // +0x58
-        virtual void playSound(int id, const Vec3<float> &pos, int p3, int p4, int p5, int p6)
+        virtual void onPlaySound(int id, const Vec3<float> &pos, int data, char entityType, bool isBabyMob, bool isGlobal)
         {
             return;
         }

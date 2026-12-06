@@ -98,7 +98,7 @@ namespace MC3DSPluginFramework
             mTagMap[name] = gstd::make_unique<ByteTag>(value);
         }
 
-        // FUN_
+        // FUN_0x1820B4
         void putShort(const gstd::string &name, short value)
         {
             mTagMap[name] = gstd::make_unique<ShortTag>(value);
@@ -108,6 +108,12 @@ namespace MC3DSPluginFramework
         void putInt(const gstd::string &name, int value)
         {
             mTagMap[name] = gstd::make_unique<IntTag>(value);
+        }
+
+        // FUN_0x182030
+        void putInt64(const gstd::string &name, s64 value)
+        {
+            mTagMap[name] = gstd::make_unique<Int64Tag>(value);
         }
 
         // FUN_0x182130
@@ -139,7 +145,7 @@ namespace MC3DSPluginFramework
         char                            getByte(const gstd::string &name) const;
         short                           getShort(const gstd::string &name) const;
         int                             getInt(const gstd::string &name) const;
-        int64_t                         getInt64(const gstd::string &name) const;
+        s64                             getInt64(const gstd::string &name) const;
         float                           getFloat(const gstd::string &name) const;
         std::pair<size_t, gstd::string> getByteArray(const gstd::string &name) const;
         gstd::string                   &getString(const gstd::string &name) const;
