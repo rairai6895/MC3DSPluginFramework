@@ -1,4 +1,5 @@
 #include "MainChunkSource.hpp"
+#include "../Level.hpp"
 #include "LevelChunk.hpp"
 
 namespace MC3DSPluginFramework
@@ -17,8 +18,7 @@ namespace MC3DSPluginFramework
     // +0xC
     LevelChunk *MainChunkSource::requestChunk(const ChunkPos &pos, u32 unknown)
     {
-        if (!(gstd::this_thread::get_id() == gMainThread))
-            LOG("This code should only be executed on the main thread", std::this_thread::get_id() == gMainThread, 0);
+        ASSERT_MAIN_THREAD;
 
         auto it = mStoredChunks.find(pos);
 
@@ -41,8 +41,7 @@ namespace MC3DSPluginFramework
     // +0x10
     bool MainChunkSource::releaseChunk(LevelChunk *lc)
     {
-        if (!(gstd::this_thread::get_id() == gMainThread))
-            LOG("This code should only be executed on the main thread", std::this_thread::get_id() == gMainThread, 0);
+        ASSERT_MAIN_THREAD;
 
         auto it = mStoredChunks.find(lc->getChunkPos());
 
@@ -79,7 +78,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x2CC4B8
     // +0x44
-    gstd::map<ChunkPos, ChunkRefCount> &MainChunkSource::getStoredChunks()
+    gstd::multimap<ChunkPos, ChunkRefCount> &MainChunkSource::getStoredChunks()
     {
         return mStoredChunks;
     }

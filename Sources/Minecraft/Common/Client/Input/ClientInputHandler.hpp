@@ -9,12 +9,31 @@
 namespace MC3DSPluginFramework
 {
     class ClientInstance;
+    class MinecraftGame;
+    class Options;
+
+    struct Unknown
+    {
+        int            mW1;    // 0x0
+        int            mH1;    // 0x4
+        float          m0x8;    // 0x8
+        float          m0xC;    // 0xC
+        int            mW2;    // 0x10
+        int            mH2;    // 0x14
+        float          m0x18;    // 0x18
+        float          m0x1C;    // 0x1C
+        MinecraftGame *mMinecraftGame;    // 0x20
+        Options       *mOptions;    // 0x24
+    };
 
     class ClientInputHandler
     {
         USE_GAME_ALLOCATOR
     public:
         ClientInputHandler(ClientInstance *client);
+        virtual ~ClientInputHandler() = default;
+
+        virtual void FUN_001cb5c8(void *);
 
         void updateInputMode(int i);
         void setJumping(bool set);
@@ -22,13 +41,11 @@ namespace MC3DSPluginFramework
         void setSneaking(bool set);
         bool isSneaking();
 
-        short FUN_0012d628(gstd::string str)
+        // getKeyId?
+        u16 FUN_0012d628(gstd::string str)
         {
-            return reinterpret_cast<short (*)(ClientInputHandler *, gstd::string)>(0x12D628)(this, str);
+            return reinterpret_cast<u16 (*)(ClientInputHandler *, gstd::string)>(0x12D628)(this, str);
         }
-
-    public:
-        virtual ~ClientInputHandler() = default;
 
     public:
         // 0x9C0B64

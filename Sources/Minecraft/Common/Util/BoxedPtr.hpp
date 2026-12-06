@@ -13,8 +13,11 @@ namespace MC3DSPluginFramework::BoxedPtr
     template <typename T>
     class Shared
     {
+    public:
+        using element_type = T;
+
     private:
-        static void _strongRelease(ControllBlock *base, T *ptr)
+        static void _strongRelease(ControllBlock *base, element_type *ptr)
         {
             if (base)
             {
@@ -27,7 +30,7 @@ namespace MC3DSPluginFramework::BoxedPtr
             }
         }
 
-        void _strongReference(ControllBlock *base, T *ptr)
+        void _strongReference(ControllBlock *base, element_type *ptr)
         {
             if (base)
             {
@@ -44,9 +47,9 @@ namespace MC3DSPluginFramework::BoxedPtr
             }
         }
 
-        void init(ControllBlock *base, T *ptr)
+        void init(ControllBlock *base, element_type *ptr)
         {
-            T             *old_ptr  = this->mPtr;
+            element_type  *old_ptr  = this->mPtr;
             ControllBlock *old_base = this->mBase;
             this->mPtr              = nullptr;
             this->mBase             = nullptr;
@@ -55,7 +58,7 @@ namespace MC3DSPluginFramework::BoxedPtr
         }
 
     public:
-        friend Weak<T>;
+        friend Weak<element_type>;
 
         template <typename O>
         friend class Shared;
@@ -69,20 +72,20 @@ namespace MC3DSPluginFramework::BoxedPtr
         Shared(std::nullptr_t) noexcept :
             Shared() {}
 
-        explicit Shared(T *ptr) :
+        explicit Shared(element_type *ptr) :
             Shared()
         {
             _strongReference(ControllBlock::alloc(), ptr);
         }
 
-        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, T *>>>
+        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, element_type *>>>
         Shared(gstd::unique_ptr<O> unique) :
             Shared()
         {
             _strongReference(ControllBlock::alloc(), unique.release());
         }
 
-        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, T *>>>
+        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, element_type *>>>
         Shared(const Shared<O> &other) :
             Shared()
         {
@@ -95,7 +98,7 @@ namespace MC3DSPluginFramework::BoxedPtr
             _strongReference(other.mBase, other.mPtr);
         }
 
-        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, T *>>>
+        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, element_type *>>>
         Shared(Shared<O> &&other)
         {
             mPtr        = other.mPtr;
@@ -104,16 +107,23 @@ namespace MC3DSPluginFramework::BoxedPtr
             other.mBase = nullptr;
         }
 
-        Shared(const Weak<T> &weak) :
+        Shared(const Weak<element_type> &weak) :
             Shared()
         {
             if (weak.mBase && weak.mBase->isValid())
                 _strongReference(weak.mBase, weak.mPtr);
         }
 
+        template <typename _Yp>
+        Shared(const Shared<_Yp> &other, element_type *ptr) :
+            Shared()
+        {
+            _strongReference(other.mBase, ptr);
+        }
+
         ~Shared()
         {
-            T             *ptr  = mPtr;
+            element_type  *ptr  = mPtr;
             ControllBlock *base = mBase;
             mPtr                = nullptr;
             mBase               = nullptr;
@@ -143,7 +153,7 @@ namespace MC3DSPluginFramework::BoxedPtr
             return get();
         }
 
-        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, T *>>>
+        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, element_type *>>>
         bool operator==(const Shared<O> &other) const noexcept
         {
             return this->get() == other.get();
@@ -154,7 +164,7 @@ namespace MC3DSPluginFramework::BoxedPtr
             return !get();
         }
 
-        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, T *>>>
+        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, element_type *>>>
         Shared &operator=(const Shared<O> &other)
         {
             if (this != &other)
@@ -171,7 +181,7 @@ namespace MC3DSPluginFramework::BoxedPtr
             return *this;
         }
 
-        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, T *>>>
+        template <typename O, typename = std::enable_if_t<std::is_convertible_v<O *, element_type *>>>
         Shared &operator=(Shared<O> &&other)
         {
             if (this != &other)
@@ -198,11 +208,11 @@ namespace MC3DSPluginFramework::BoxedPtr
             return *this;
         }
 
-        T *operator->() const
+        element_type *operator->() const
         {
             if (!mBase)
             {
-                LOG("Cannot dereference an empty pointer", mBase, 0);
+                ASSERT(mBase, "Cannot dereference an empty pointer");
                 return nullptr;
             }
 
@@ -212,11 +222,11 @@ namespace MC3DSPluginFramework::BoxedPtr
             return mPtr;
         }
 
-        T &operator*() const
+        element_type &operator*() const
         {
             if (!mBase)
             {
-                LOG("Cannot dereference an empty pointer", mBase, 0);
+                ASSERT(mBase, "Cannot dereference an empty pointer");
                 return *(T *)nullptr;
             }
 
@@ -227,18 +237,26 @@ namespace MC3DSPluginFramework::BoxedPtr
         }
 
     private:
-        T             *mPtr;
+        element_type  *mPtr;
         ControllBlock *mBase;
     };
+
+    template <typename _Tp, typename _Up>
+    inline Shared<_Tp> static_pointer_cast(const Shared<_Up> &__r)
+    {
+        return Shared<_Tp>(__r, static_cast<Shared<_Tp>::element_type *>(__r.get()));
+    }
 
     // C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\project\\3DS\\..\\..\\src\\common\\util/BoxedPtr.h
     template <typename T>
     class Weak
     {
     public:
-        friend Shared<T>;
+        using element_type = T;
 
-        Weak(const Shared<T> &shared)
+        friend Shared<element_type>;
+
+        Weak(const Shared<element_type> &shared)
         {
             this->mPtr  = nullptr;
             this->mBase = nullptr;
@@ -272,15 +290,15 @@ namespace MC3DSPluginFramework::BoxedPtr
             }
         }
 
-        Shared<T> lock() const
+        Shared<element_type> lock() const
         {
-            return Shared<T>(*this);
+            return Shared<element_type>(*this);
         }
 
         // そのうちoperator->とか追加する
 
     private:
         ControllBlock *mBase;
-        T             *mPtr;
+        element_type  *mPtr;
     };
 }    // namespace MC3DSPluginFramework::BoxedPtr

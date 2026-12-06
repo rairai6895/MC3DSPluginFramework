@@ -2,10 +2,14 @@
 #include "Extensions/Event.hpp"
 #include "Extensions/UserCode.hpp"
 #include "Minecraft/Common/Client/Game/MinecraftGame.hpp"
+#include "Minecraft/Common/Client/GameMode/GameMode.hpp"
 #include "Minecraft/Common/Client/Gui/Components/BaseButton.hpp"
 #include "Minecraft/Common/Client/Gui/Screens/BaseScreen.hpp"
+#include "Minecraft/Common/Client/Player/LocalPlayer.hpp"
 #include "Minecraft/Common/Thread.hpp"
 #include "Minecraft/Common/World/Item/Crafting/Recipes.hpp"
+#include "Minecraft/Common/World/Level/Chunk/LevelChunk.hpp"
+#include "Minecraft/Common/World/Level/Dimension/Dimension.hpp"
 #include <algorithm>
 
 namespace MC3DSPluginFramework
@@ -19,9 +23,6 @@ namespace MC3DSPluginFramework
 
         RegisterNbtTagsHook.initRoutine(0x7717BC, RegisterNbtTags);
         RegisterNbtTagsHook.enable();
-
-        ShaderUpdateSkipHook.initMitm(0x66D06C, (u32)ShaderUpdateSkip);
-        ShaderUpdateSkipHook.enable();
 
         CreativeMenu_registerMenuItemsHook.initSubWrap(0x56C2AC, 0, (u32)CreativeMenu_registerMenuItems);
         CreativeMenu_registerMenuItemsHook.enable();
@@ -39,36 +40,15 @@ namespace MC3DSPluginFramework
         // 無駄なregisterRecipes呼び出しを削除
         *(u32 *)0x47AF04 = NOP;
 
+        // SubChunkの無駄な__construct_array呼び出しを削除
+        *(u32 *)0x661CF4 = NOP;
+
         Recipes_registerRecipesHook.initRoutine(0x635D08, Recipes_registerRecipes);
         Recipes_registerRecipesHook.enable();
-    }
 
-    void Hooks::pushPluginThreadId(std::thread::id id)
-    {
-        if (gMainThread != id)
-            mPluginThreads.push_back(id);
-    }
+        *(u32 *)0x1D5AB0 = 0xE3A03000;    // immediate false ブロック破壊時のラグ削除パッチ
 
-    void Hooks::erasePluginThreadId(std::thread::id id)
-    {
-        mPluginThreads.erase(
-            std::remove_if(
-                mPluginThreads.begin(),
-                mPluginThreads.end(),
-                [&](std::thread::id _id) {
-                    return _id == id;
-                }
-            )
-        );
-    }
-
-    bool Hooks::isPluginThread(std::thread::id id)
-    {
-        for (auto p : mPluginThreads)
-            if (id == p)
-                return true;
-
-        return false;
+        *(u32 *)0x99C39C = (u32)LocalPlayer_tick;
     }
 
     void Hooks::Main()
@@ -109,31 +89,22 @@ namespace MC3DSPluginFramework
         Tag::Item                = "Item",
         Tag::tag                 = "tag",
         Tag::ItemRotation        = "ItemRotation";
+        Tag::map_uuid            = "map_uuid";
+        Tag::map_name_index      = "map_name_index";
 
         Event::States |= EventStates::RegisteredNbtTags;
     }
 
-    void Hooks::ShaderUpdateSkip(Dimension *_this, const BlockPos &pos)
-    {
-        // BackGroundWorkerが原因の可能性あり
-
-        if (isPluginThread(std::this_thread::get_id()))
-            return;
-
-        if (void *p = *(void **)((u32)_this + 0x13C))
-            reinterpret_cast<void (*)(void *, const BlockPos &)>(0x4523E4)(p, pos);
-    }
-
     bool Hooks::BaseButton_onTouchRelease(BaseButton *_this, MinecraftGame *minecraftGame, int touchX, int touchY)
     {
-        bool clicked = _this->mDragging && _this->isHovered(touchX, touchY);
-        _this->stopDragging();
+        bool clicked = _this->mDragging && _this->clicked(touchX, touchY);
+        _this->released();
 
         if (!clicked)
             return false;
 
-        if (_this->mScreen_UnknownClass2)
-            _this->mScreen_UnknownClass2->Unknown1(*_this);
+        if (_this->mButtonHandler)
+            _this->mButtonHandler->_buttonClicked(*_this);
 
         return true;
     }
@@ -149,6 +120,12 @@ namespace MC3DSPluginFramework
         Recipes &_this = *reinterpret_cast<Recipes *>(regs.r0);
         _this.registerRecipes();
         UserCode::registerRecipes(_this);
+    }
+
+    void Hooks::LocalPlayer_tick(LocalPlayer *self)
+    {
+        reinterpret_cast<void (*)(LocalPlayer *)>(0x1931EC)(self);
+        UserCode::onLocalPlayerTick(*self);
     }
 
 }    // namespace MC3DSPluginFramework

@@ -50,11 +50,11 @@ namespace MC3DSPluginFramework
         }
 
     private:
-        gstd::string                       mFileName;    // 　+0x0 "achievements.txt"
-        MinecraftGame                     *mMinecraftGame;    // 　+0x4
-        gstd::vector<Achievement>          mAchievements;    // 　+0x8
-        gstd::vector<gstd::type_unknown<>> mUnk1;    // 　+0x14
-        int                                mUnlockCount;
-        bool                               mChanged;
+        gstd::string              mFileName;    // 　+0x0 "achievements.txt"
+        MinecraftGame            *mMinecraftGame;    // 　+0x4
+        gstd::vector<Achievement> mAchievements;    // 　+0x8
+        gstd::vector<unknown_t<>> mUnk1;    // 　+0x14
+        int                       mUnlockCount;
+        bool                      mChanged;
     };
 }    // namespace MC3DSPluginFramework

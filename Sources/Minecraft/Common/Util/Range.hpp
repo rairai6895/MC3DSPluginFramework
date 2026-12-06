@@ -5,17 +5,25 @@
 namespace MC3DSPluginFramework::Util
 {
     // C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\project\\3DS\\..\\..\\src\\common\\util/range.h
-    template <typename T>
-    inline bool Range(T beginIDX, T endIDX, int STEP)
+    template <typename T, int STEP = 1>
+    struct Range
     {
-        bool res = ((STEP > 0 && beginIDX <= endIDX) || (STEP < 0 && beginIDX >= endIDX));
+        T mBeginIDX;
+        T mEndIDX;
 
-        if (!res)
+        Range(T beginIDX, T endIDX) :
+            mBeginIDX(beginIDX),
+            mEndIDX(endIDX)
         {
-            LOG("Malformed iterator", (STEP > 0 && beginIDX <= endIDX) || (STEP < 0 && beginIDX >= endIDX), 0);
+            ASSERT((STEP > 0 && beginIDX <= endIDX) || (STEP < 0 && beginIDX >= endIDX), "Malformed iterator");
         }
+    };
 
-        return res;
+    // FUN_0x7D177C
+    template <int STEP = 1>
+    Range<int> rangef(float begin, float end)
+    {
+        return Range<int>(begin, end);
     }
 
 }    // namespace MC3DSPluginFramework::Util

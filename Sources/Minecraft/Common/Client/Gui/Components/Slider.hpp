@@ -2,7 +2,6 @@
 
 #include "GuiElement.hpp"
 #include "Minecraft/Common/Client/Options/Options.hpp"
-#include <cmath>
 
 namespace MC3DSPluginFramework
 {
@@ -24,8 +23,8 @@ namespace MC3DSPluginFramework
 
         void         Unknown3(MinecraftGame *minecraftGame) override;
         void         render(MinecraftGame *minecraftGame, int touchX, int touchY) override;
-        bool         onTouchDown(MinecraftGame *minecraftGame, int x, int y) override;
-        bool         onTouchRelease(MinecraftGame *minecraftGame, int x, int y) override;
+        bool         pointerPressed(MinecraftGame *minecraftGame, int x, int y) override;
+        bool         pointerReleased(MinecraftGame *minecraftGame, int x, int y) override;
         virtual void update(MinecraftGame *minecraftGame);
 
     private:

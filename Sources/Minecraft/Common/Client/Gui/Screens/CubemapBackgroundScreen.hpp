@@ -5,7 +5,7 @@
 
 namespace MC3DSPluginFramework
 {
-    class CubemapBackgroundScreen : public Screen, public GuiElement_UnknownClass1
+    class CubemapBackgroundScreen : public Screen, public ILocalizable
     {
     };
 }    // namespace MC3DSPluginFramework

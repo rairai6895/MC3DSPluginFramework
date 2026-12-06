@@ -31,14 +31,14 @@ namespace MC3DSPluginFramework
 
         // FUN_0x1DD398
         // +0x28
-        bool onTouchDown(MinecraftGame *minecraftGame, int touchX, int touchY) override
+        bool pointerPressed(MinecraftGame *minecraftGame, int touchX, int touchY) override
         {
             return reinterpret_cast<bool (*)(SwitchButton *, MinecraftGame *, int, int)>(0x1DD398)(this, minecraftGame, touchX, touchY);
         }
 
         // FUN_0x1DD3F8
         // +0x3C
-        void Unknown12(MinecraftGame *minecraftGame, int p2) override
+        void handleButtonRelease(MinecraftGame *minecraftGame, int p2) override
         {
             reinterpret_cast<void (*)(SwitchButton *, MinecraftGame *, int)>(0x1DD3F8)(this, minecraftGame, p2);
         }

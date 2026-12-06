@@ -9,13 +9,20 @@ namespace MC3DSPluginFramework
     class MinecraftGame;
     class BaseButton;
 
+    class RenderGraphContext;
+    class ScreenContext;
+
+    class FocusImpact
+    {
+    };
+
     // 3本目のvtable
-    class Screen_UnknownClass2
+    class ButtonHandler
     {
     public:
-        virtual ~Screen_UnknownClass2() = default;
+        virtual ~ButtonHandler() = default;
 
-        virtual void Unknown1(BaseButton &button)
+        virtual void _buttonClicked(BaseButton &button)
         {
             return;
         }
@@ -42,107 +49,107 @@ namespace MC3DSPluginFramework
 
         virtual void _init(int width, int height);    // +0x8
         virtual void setSize(int width, int height);    // +0xC
-        virtual void Unknown3() = delete;    // +0x10
-        virtual void Unknown4() = delete;    // +0x14
-        virtual void Unknown5();    // +0x18
-        virtual void Unknown6();    // +0x1C
-        virtual void Unknown7();    // +0x20
-        virtual void Unknown8();    // +0x24
+        virtual void onSetKeyboardHeight()   = delete;    // +0x10
+        virtual void setAssociatedBlockPos() = delete;    // +0x14
+        virtual void onInternetUpdate();    // +0x18
+        virtual void onFocusGained();    // +0x1C
+        virtual void onFocusLost();    // +0x20
+        virtual void terminate();    // +0x24
 
         // +0x28
-        virtual void Unknown9()
+        virtual void onGameEventNotification(int p1)
         {
             return;
         }
 
         // +0x2C
-        virtual void Unknown10()
+        virtual void _handleDirtyVisualTree()
         {
             return;
         }
 
         virtual void Unknown11() = delete;    // +0x30
         virtual void Unknown12() = delete;    // +0x34
-        virtual void Unknown13() = 0;    // +0x38
+        virtual void tick()      = 0;    // +0x38
 
         // +0x3C
-        virtual void Unknown14()
+        virtual void tick(int nTick, int maxTick)
         {
             return;
         }
 
-        virtual void Unknown15();    // +0x40
+        virtual void updateEvents();    // +0x40
 
         // +0x44
-        virtual void Unknown17()
+        virtual void applyInput(float p1)
         {
             return;
         }
 
         // +0x48
-        virtual void Unknown18()
+        virtual void preRenderUpdate(RenderGraphContext &)
         {
             return;
         }
 
-        virtual void Unknown19(void *unknown);    // +0x4C
+        virtual void render(ScreenContext &ctx);    // +0x4C
 
         // +0x50
-        virtual void Unknown20()
+        virtual void postRenderUpdate()
         {
             return;
         }
 
-        virtual void Unknown21() = delete;    // +0x54
+        virtual void setupAndRender() = delete;    // +0x54
 
-        virtual void Unknown22();    // +0x58
-        virtual void Unknown23();    // +0x5C
-        virtual void Unknown24(int p1);    // +0x60
-        virtual void Unknown25(int p1, int p2);    // +0x64
+        virtual void handleInputModeChanged();    // +0x58
+        virtual void handleHoloInputModeChanged();    // +0x5C
+        virtual void handleKeyPress(int p1, int);    // +0x60
+        virtual void handleKeyRelease(int p1, int);    // +0x64
 
-        virtual void Unknown26() = delete;    // +0x68
+        virtual void handleRawInputEvent() = delete;    // +0x68
 
-        virtual bool Unknown27(void *p1);    // +0x6C
-        virtual void setTouch(bool set);    // +0x70
-        virtual void Unknown29(int p1, int p2, float x, float y);    // +0x74
+        virtual bool handlePointerLocation(void *p1);    // +0x6C
+        virtual void handlePointerPressed(bool isPressed);    // +0x70
+        virtual void handleDirection(int p1, int p2, float x, float y);    // +0x74
 
-        virtual bool onBack(int p1);    // +0x78
+        virtual bool handleBackEvent(int p1);    // +0x78
 
-        virtual void Unknown31(int p1, int p2);    // +0x7C
-        virtual void Unknown32(int p1);    // +0x80
+        virtual void handleTextChar(const gstd::string &p1, bool p2, int);    // +0x7C
+        virtual void handleCaretLocation(int p1, int);    // +0x80
 
-        virtual void Unknown33() = delete;    // +0x84
+        virtual void setTextboxText() = delete;    // +0x84
 
-        virtual void Unknown34();    // +0x88
-        virtual void Unknown35() = delete;    // +0x8C
-        virtual void Unknown36() = delete;    // +0x90
-        virtual void Unknown37(int p1);    // +0x94
+        virtual void handleLicenseChanged();    // +0x88
+        virtual void handleIdentityGained() = delete;    // +0x8C
+        virtual void handleIdentityLost()   = delete;    // +0x90
+        virtual void handleGazeGestureInput(short p1, float p2, float p3, float p4, FocusImpact p5);    // +0x94
 
         // +0x98
-        virtual void Unknown38()
+        virtual void handleDictationEvent()
         {
             return;
         }
 
-        virtual void Unknown39();    // +0x9C
-        virtual bool Unknown40();    // +0xA0
-        virtual bool disableCstick();    // +0xA4
+        virtual void handleCommandEvent();    // +0x9C
+        virtual bool renderGameBehind();    // +0xA0
+        virtual bool absorbsInput();    // +0xA4
         virtual bool closeOnPlayerHurt();    // +0xA8
 
         // +0xAC
-        virtual bool allowsHotbarInput()
+        virtual bool isModal()
         {
             return false;
         }
 
         // +0xB0
-        virtual bool Unknown44() const
+        virtual bool isShowingMenu() const
         {
             return true;
         }
 
         // +0xB4
-        virtual bool Unknown45()
+        virtual bool shouldStealMouse()
         {
             return 0;
         }
@@ -159,32 +166,32 @@ namespace MC3DSPluginFramework
             return false;
         }
 
-        virtual void Unknown48() = delete;    // +0xC0
-        virtual void Unknown49() = delete;    // +0xC4
-        virtual void Unknown50() = delete;    // +0xC8
+        virtual void screenDrawsLast()   = delete;    // +0xC0
+        virtual void getFocusedControl() = delete;    // +0xC4
+        virtual void isWorldViewer()     = delete;    // +0xC8
 
         // +0xCC
-        virtual bool Unknown51()
+        virtual bool isPauseScreen()
         {
             return 0;
         }
 
         // +0xD0
-        virtual bool Unknown52() const
+        virtual bool isPlayScreen() const
         {
-            return !Unknown44();
+            return !isShowingMenu();
         }
 
         // +0xD4
-        virtual bool renderBehind()
+        virtual bool renderOnlyWhenTopMost()
         {
             return true;
         }
 
-        virtual void Unknown54() = delete;    // +0xD8
+        virtual void lowFreqRendering() = delete;    // +0xD8
 
         // +0xDC
-        virtual bool Unknown55()
+        virtual bool ignoreAsTop()
         {
             return 0;
         }
@@ -192,9 +199,10 @@ namespace MC3DSPluginFramework
         virtual int getWidth();    // +0xE0
         virtual int getHeight();    // +0xE4
 
-        virtual void Unknown58() = delete;    // +0xE8
-        virtual void Unknown59() = delete;    // +0xEC
+        virtual void getRenderingAABB()        = delete;    // +0xE8
+        virtual void getNumberOfRenderPasses() = delete;    // +0xEC
 
+        // getEyeRenderingMode
         // +0xF0
         virtual int getUseScreen()
         {
@@ -207,12 +215,12 @@ namespace MC3DSPluginFramework
             return "base_screen";
         }
 
-        virtual void Unknown62() = delete;    // +0xF8
-        virtual void Unknown63() = delete;    // +0xFC
-        virtual void Unknown64() = delete;    // +0x100
+        virtual void getScreenNameW()     = delete;    // +0xF8
+        virtual void getSendEvents()      = delete;    // +0xFC
+        virtual void getEventProperties() = delete;    // +0x100
 
         // +0x104
-        virtual void Unknown65()
+        virtual void processBufferedTextCharEvents()
         {
             return;
         }

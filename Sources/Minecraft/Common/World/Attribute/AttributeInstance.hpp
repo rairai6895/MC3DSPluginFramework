@@ -11,7 +11,7 @@ namespace MC3DSPluginFramework
     public:
         static inline AttributeInstance &NULL_INSTANCE = *(AttributeInstance *)0xB08A7C;
 
-        AttributeInstance(const gstd::map<gstd::string, AttributeInstance> *parent, const Attribute *attribute)
+        AttributeInstance(const gstd::multimap<gstd::string, AttributeInstance> *parent, const Attribute *attribute)
         {
 
             mParent    = parent;
@@ -33,17 +33,13 @@ namespace MC3DSPluginFramework
         // FUN_0x6E6768
         float getDefaultValue(u32 idx)
         {
-            if (idx > 2)
-                LOG("Invalid Operand", , 0);
-
+            ASSERT(idx > 2, "Invalid Operand");
             return mDefaultValues[idx];
         }
 
         float getValue(u32 idx)
         {
-            if (idx > 2)
-                LOG("Invalid Operand", , 0);
-
+            ASSERT(idx > 2, "Invalid Operand");
             return mValues[idx];
         }
 
@@ -57,24 +53,27 @@ namespace MC3DSPluginFramework
             return mValues[2];
         }
 
+        float getMaxValue()
+        {
+            return mValues[1];
+        }
+
         void setValue(u32 idx, float set)
         {
-            if (idx > 2)
-                LOG("Invalid Operand", , 0);
-
+            ASSERT(idx > 2, "Invalid Operand");
             mValues[idx] = set;
         }
 
     private:
         // 0x9B6470
 
-        const gstd::map<gstd::string, AttributeInstance> *mParent;    // +0x4
-        const Attribute                                  *mAttribute;    // +0x8
-        gstd::vector<gstd::type_unknown<>>                vec1;    // +0xC
-        gstd::vector<gstd::type_unknown<>>                vec2;    // +0x18
-        gstd::vector<gstd::type_unknown<>>                vec3;    // +0x24
-        BoxedPtr::Shared<gstd::type_unknown<0x14>>        mUnk1;    // +0x30
-        float                                             mDefaultValues[3];    // +0x38
-        float                                             mValues[3];    // +0x44
+        const gstd::multimap<gstd::string, AttributeInstance> *mParent;    // +0x4
+        const Attribute                                       *mAttribute;    // +0x8
+        gstd::vector<unknown_t<>>                              vec1;    // +0xC
+        gstd::vector<unknown_t<>>                              vec2;    // +0x18
+        gstd::vector<unknown_t<>>                              vec3;    // +0x24
+        BoxedPtr::Shared<unknown_t<0x14>>                      mUnk1;    // +0x30
+        float                                                  mDefaultValues[3];    // +0x38
+        float                                                  mValues[3];    // +0x44
     };
 }    // namespace MC3DSPluginFramework

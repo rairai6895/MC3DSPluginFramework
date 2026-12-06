@@ -32,8 +32,7 @@ namespace MC3DSPluginFramework
 
         bool trim()
         {
-            if (gstd::this_thread::get_id() != gMainThread)
-                LOG("This code should only be executed on the main thread", std::this_thread::get_id() == gMainThread, 0);
+            ASSERT_MAIN_THREAD;
 
             mMutex.lock();
 

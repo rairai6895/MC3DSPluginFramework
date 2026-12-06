@@ -1,4 +1,6 @@
 #include "LocalPlayer.hpp"
+#include "../Gui/GuiData.hpp"
+#include "Minecraft/Common/Client/Gui/Screens/ScreenChooser.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -17,4 +19,35 @@ namespace MC3DSPluginFramework
     {
         return *mClientInstance;
     }
-}
+
+    // FUN_0x72717C
+    float LocalPlayer::getExperience()
+    {
+        return getAttributeInstance(Attribute::XP).getCurrentValue();
+    }
+
+    // FUN_0x194C34
+    // +0x4C4
+    void LocalPlayer::openContainer(const BlockPos &pos)
+    {
+        if (canOpenContainer())
+        {
+            mClientInstance->getScreenChooser().pushContanerScreen(pos, 0, true);
+        }
+    }
+
+    // FUN_0x194BDC
+    // +0x51C
+    void LocalPlayer::openInventory()
+    {
+        mClientInstance->getScreenChooser().pushContanerInventoryScreen(isCreative(), BlockPos(), 0);
+    }
+
+    // FUN_0x62DE38
+    // +0x52C
+    void LocalPlayer::pushMessage(gstd::string str, const gstd::vector<const char *> *params)
+    {
+        mClientInstance->getGuiData().addMessage(str, params);
+    }
+
+}    // namespace MC3DSPluginFramework

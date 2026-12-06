@@ -20,6 +20,8 @@ namespace MC3DSPluginFramework
         void                                    FUN_0x1a8c6c();
         BoxedPtr::Shared<Screen>                getScreenByName(gstd::string screenName);
         gstd::vector<BoxedPtr::Shared<Screen>> &getStack();
+        void                                    onGameEventNotification(int p1);
+        bool                                    isGamePlayActive() const;
 
     private:
         gstd::vector<BoxedPtr::Shared<Screen>> mScreenStack;    // +0x0

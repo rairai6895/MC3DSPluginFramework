@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../Phys/Bounds.hpp"
 #include "Block/BlockData.hpp"
 #include "ChunkPos.hpp"
 #include "Dimension/Dimension.hpp"
@@ -24,50 +25,77 @@ namespace MC3DSPluginFramework
     public:
         virtual ~BlockSource();
 
-        Level       *getLevel() const;
-        Dimension   *getDimension() const;
-        int          getDimensionId() const;
-        Block       *getBlock(const BlockPos &pos) const;
-        Block       *getBlock(int x, int y, int z) const;
-        BlockData    getBlockId(const BlockPos &pos) const;
-        BlockData    getBlockIdAndData(const BlockPos &pos) const;
-        void         setBlockAndData(const BlockPos &pos, const BlockData &block, UpdateFlag flag, Entity *entity, gstd::unique_ptr<BlockEntity> tileEntity);
-        void         setBlockData(const BlockPos &pos, const BlockData &block, UpdateFlag flag, Entity *entity);
+        Level     &getLevel() const;
+        Dimension &getDimension() const;
+        int        getDimensionId() const;
+
+        void       *getTickQueue(const BlockPos &pos);
+        LevelChunk *getLevelChunk(const ChunkPos &pos);
+        LevelChunk *getLevelChunk(const BlockPos &pos);
+
+        void addListener(BlockSourceListener *listener);
+        void removeListener(BlockSourceListener *listener);
+
+        void neighborChanged(const BlockPos &pos);
+        void updateNeighborsAt(const BlockPos &pos);
+
+        void fireBlockChanged(const BlockPos &pos, BlockData block, BlockData prev, char updateFlags, Entity *changer);
+        void blockChanged(const BlockPos &pos, BlockData block, BlockData prev, char updateFlags, Entity *changer);
+
+        void fireBlockEvent(int x, int y, int z, int p4, int p5);
+        void blockEvent(int x, int y, int z, int p4, int p5);
+        void blockEvent(const BlockPos &pos, int p2, int p3);
+
+        void fireAreaChanged(const BlockPos &min, const BlockPos &max);
+        void fireBrightnessChanged(const BlockPos &pos);
+
+        BlockID   getBlockId(const BlockPos &pos);
+        BlockData getBlockAndData(const BlockPos &pos);
+
+        Block &getBlock(const BlockPos &pos);
+        Block &getBlock(int x, int y, int z);
+
         BlockEntity *getBlockEntity(const BlockPos &pos);
         BlockEntity *getBlockEntity(int x, int y, int z);
-        void        *getTickQueue(const BlockPos &pos);
-        LevelChunk  *getLevelChunk(const ChunkPos &pos);
-        LevelChunk  *getLevelChunk(const BlockPos &pos);
-        int          getLoadedHeight(const BlockPos &pos);
-        void         FUN_00175c44(const BlockPos &pos, const BlockData &block_new, const BlockData &block_old, int flag, Entity *player);
-        void         fireBlockChanged(const BlockPos &pos, BlockData newData, BlockData oldData, int p4, Entity *e);
-        bool         isAir(const BlockPos &pos);
-        bool         isAir(int x, int y, int z);
-        bool         isTransparent(const BlockPos &pos);
-        void         blockEvent(int x, int y, int z, int p4, int p5);
-        void         blockEvent(const BlockPos &pos, int p2, int p3);
-        void         removeListener(const BlockSourceListener &listener);
+
+        bool setBlockAndData(const BlockPos &pos, BlockData block, char updateFlags, Entity *placer, gstd::unique_ptr<BlockEntity> te);
+        bool setBlockAndData(const BlockPos &pos, BlockData block, char updateFlags, Entity *placer);
+        bool setBlockAndData(const BlockPos &pos, BlockID id, DataID data, char updateFlags, Entity *placer);
+
+        void removeBlock(const BlockPos &pos);
+
+        int getAllocatedHeight(const BlockPos &pos);
+
+        bool isEmptyBlock(const BlockPos &pos);
+        bool isEmptyBlock(int x, int y, int z);
+        bool isTransparent(const BlockPos &pos);
+
+        bool hasChunkAt(const Bounds &bounds);
+        bool hasChunkAt(const BlockPos &pos, int r);
+
+        bool checkBlockDestroyPermissions(Player &player, const BlockPos &pos, const ItemInstance &item, bool generateParticle);
 
     private:
         // 0x999A6C
 
-        gstd::thread::id                    mThreadId;    // +0x4
-        u8                                  mUnk2;    // +0x8
-        bool                                mPublicSource;    // +0x9
-        u16                                 mUnk3;    // +0xA
-        Level                              *mLevel;    // +0xC
-        ChunkSource                        *mChunkSource;    // +0x10
-        Dimension                          *mDimension;    // +0x14
-        u16                                 mUnk5;    // +0x18
-        u32                                 mUnk6;    // +0x1C
-        u32                                 mUnk7;    // +0x20
-        u32                                 mUnk8;    // +0x24
+        gstd::thread::id mOwnerThreadId;    // +0x4
+        bool             mAllowUnpopulatedChunks;    // +0x8
+        bool             mPublicSource;    // +0x9
+        Level           &mLevel;    // +0xC
+        ChunkSource     &mChunkSource;    // +0x10
+
+    public:
+        Dimension &mDimension;    // +0x14
+
+    private:
+        u16                                 mMaxHeight;    // +0x18
+        BlockPos                            m0x1C;    // +0x1C
         gstd::vector<BlockSourceListener *> mListeners;    // +0x28
         LevelChunk                         *mLastAccessChunk;    // +0x34
-        void                               *mUnk11;    // +0x38 TickQueue ?
-        u8                                  mUnk12;    // +0x3C
-        u8                                  mUnk13;    // +0x3D
+        void                               *mTickQueue;    // +0x38
+        u8                                  m0x3C;    // +0x3C
+        u8                                  m0x3D;    // +0x3D
         gstd::vector<Entity *>              mEntities;    // +0x40
-        gstd::vector<float>                 mUnk14;    // +0x4C
+        gstd::vector<AABB>                  m0x4C;    // +0x4C
     };
 }    // namespace MC3DSPluginFramework

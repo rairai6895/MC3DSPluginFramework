@@ -1,55 +1,124 @@
 #pragma once
 
 #include "Minecraft/gstd/gstd.hpp"
+#include "Minecraft/src-deps/3DS/nn/fs/CTR/MPCore/detail/fs_FileBase.hpp"
+#include "Minecraft/src-deps/3DS/nn/fs/CTR/MPCore/detail/fs_FileServerArchive.hpp"
+#include "Minecraft/src-deps/3DS/nn/fs/CTR/MPCore/detail/fs_IArchive.hpp"
+#include "Minecraft/src-deps/3DS/nn/fs/CTR/MPCore/detail/fs_IFile.hpp"
 
 namespace MC3DSPluginFramework::FileManager
 {
-    enum Flag {
-        Read  = 1,
-        Write = 2,
-    };
-
-    struct Directory
+    // FUN_0x1226FC
+    Result _TryInitialize(nn::fs::CTR::MPCore::detail::FileBase **file, const wchar_t *path, int mode)
     {
-        Handle   handle;    // nn::fs 多分ポインタ
-        wchar_t *path;    // L"extdata://name/"
-        u32      flag;
-    };
+        Result res = 0xC8804465;
 
-    struct File
-    {
-        Handle   handle;    // nn::fs
-        wchar_t *path;    // L"extdata:/name/"
-        u32      flag;
-    };
+        if (auto archive = nn::fs::CTR::MPCore::detail::FindArchive(path))
+        {
+            nn::fslow::LowPath                  lowPath(path);
+            nn::fs::CTR::MPCore::detail::IFile *ifile;
+            res = archive->OpenFile(&ifile, lowPath, mode);
 
-    // extdata:/
-    Result _TryCreateFile(const wchar_t *path, u32 unknown1, size_t size, u32 unknown2)
-    {
-        return reinterpret_cast<Result (*)(const wchar_t *, u32, size_t, u32)>(0x4AC6E8)(path, unknown1, size, unknown2);
+            if ((res & 0x80000000) == 0)
+                (*file)->mIFile = ifile;
+        }
+
+        return res;
     }
 
-    // folder = L"extdata:/folderName"
+    // FUN_0x132844
+    Result _TryInitialize(nn::fs::CTR::MPCore::detail::IDirectory **directory, const wchar_t *path)
+    {
+        Result res = 0xC8804465;
+
+        if (auto archive = nn::fs::CTR::MPCore::detail::FindArchive(path))
+        {
+            nn::fslow::LowPath                       lowPath(path);
+            nn::fs::CTR::MPCore::detail::IDirectory *idirectory;
+            res = archive->OpenDirectory(&idirectory, lowPath);
+
+            if ((res & 0x80000000) == 0)
+                *directory = idirectory;
+        }
+
+        return res;
+    }
+
+    // FUN_0x4AC6E8
+    Result _TryCreateFile(const wchar_t *path, s64 size)
+    {
+        Result res = 0xC8804465;
+
+        if (auto archive = nn::fs::CTR::MPCore::detail::FindArchive(path))
+        {
+            nn::fslow::LowPath lowPath(path);
+            res = archive->CreateFile(lowPath, size);
+        }
+
+        return res;
+    }
+
+    // FUN_0x1328D0
     Result _TryCreateDirectory(const wchar_t *path)
     {
-        return reinterpret_cast<Result (*)(const wchar_t *)>(0x1328D0)(path);
+        Result res = 0xC8804465;
+
+        if (auto archive = nn::fs::CTR::MPCore::detail::FindArchive(path))
+        {
+            nn::fslow::LowPath lowPath(path);
+            res = archive->CreateDirectory(lowPath);
+        }
+
+        return res;
     }
 
-    // target = L"extdata:/target"
-    // newName = L"extdata:/newName"
-    Result _TryRenameFile(const wchar_t *target, const wchar_t *newName)
+    // FUN_0x4AC764
+    Result FileManager::_TryDeleteFile(const wchar_t *path)
     {
-        return reinterpret_cast<Result (*)(const wchar_t *, const wchar_t *)>(0x4AC7D0)(target, newName);
+        Result res = 0xC8804465;
+
+        if (auto archive = nn::fs::CTR::MPCore::detail::FindArchive(path))
+        {
+            nn::fslow::LowPath lowPath(path);
+            res = archive->DeleteFile(lowPath);
+        }
+
+        return res;
     }
 
-    Result _TryInitialize(File &f)
+    // FUN_0x1288B8
+    Result FileManager::_TryDeleteDirectory(const wchar_t *path)
     {
-        return reinterpret_cast<Result (*)(File &, const wchar_t *, u32)>(0x1226FC)(f, f.path, f.flag);
+        Result res = 0xC8804465;
+
+        if (auto archive = nn::fs::CTR::MPCore::detail::FindArchive(path))
+        {
+            nn::fslow::LowPath lowPath(path);
+            res = archive->DeleteDirectory(lowPath);
+        }
+
+        return res;
     }
 
-    Result _TryInitialize(Directory &d)
+    // FUN_0x4AC7D0
+    Result FileManager::_TryRenameFile(const wchar_t *path, const wchar_t *newPath)
     {
-        return reinterpret_cast<Result (*)(Directory &, const wchar_t *, u32)>(0x132844)(d, d.path, d.flag);
+        Result res      = 0xC8804465;
+        auto   archive1 = nn::fs::CTR::MPCore::detail::FindArchive(path);
+        auto   archive2 = nn::fs::CTR::MPCore::detail::FindArchive(newPath);
+
+        if (archive1 && archive2)
+        {
+            res = 0xE0C046F8;
+
+            if (archive1 == archive2)
+            {
+                using LP = nn::fslow::LowPath;
+                res      = archive1->RenameFile(LP(path), LP(newPath));
+            }
+        }
+
+        return res;
     }
 
     class Wrap

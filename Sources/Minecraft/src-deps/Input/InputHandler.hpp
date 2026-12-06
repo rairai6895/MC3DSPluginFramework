@@ -27,15 +27,15 @@ namespace MC3DSPluginFramework
         }
 
     private:
-        MinecraftInputHandler                                *mMinecraftInputHandler;    // +0x4
-        gstd::vector<gstd::type_unknown<>>                    mUnk1;    // +0x8
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk2;    // +0x10
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk3;    // +0x2C
-        gstd::vector<gstd::type_unknown<>>                    mUnk4;    // +0x48
-        gstd::vector<gstd::type_unknown<>>                    mUnk5;    // +0x54
-        gstd::vector<gstd::type_unknown<>>                    mUnk6;    // +0x60
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> mUnk7;    // +0x6C
-        gstd::vector<gstd::type_unknown<>>                    mUnk8;    // +0x88
+        MinecraftInputHandler    *mMinecraftInputHandler;    // +0x4
+        gstd::vector<unknown_t<>> mUnk1;    // +0x8
+        unknown_map_t             mUnk2;    // +0x10
+        unknown_map_t             mUnk3;    // +0x2C
+        gstd::vector<unknown_t<>> mUnk4;    // +0x48
+        gstd::vector<unknown_t<>> mUnk5;    // +0x54
+        gstd::vector<unknown_t<>> mUnk6;    // +0x60
+        unknown_map_t             mUnk7;    // +0x6C
+        gstd::vector<unknown_t<>> mUnk8;    // +0x88
 
         //...
     };

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "../IntRectangle.hpp"
 #include "BaseButton.hpp"
 
 namespace MC3DSPluginFramework
@@ -15,6 +16,8 @@ namespace MC3DSPluginFramework
 
         void         renderBackground(MinecraftGame *minecraftGame, int touchX, int touchY) override;
         virtual void buildBackground();
+        void         buildBackground(const ResourceLocation &loc, const IntRectangle &src1, const IntRectangle &src2, const IntRectangle &src3, int xCutAt, int yCutAt, int w, int h);
+        void         buildBackground(const ResourceLocation &loc, const IntRectangle &src1, const IntRectangle &src2, int xCutAt, int yCutAt, int w, int h);
 
     private:
         // 0x9DAB70

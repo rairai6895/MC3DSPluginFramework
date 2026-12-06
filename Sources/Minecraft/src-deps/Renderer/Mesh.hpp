@@ -39,12 +39,17 @@ namespace MC3DSPluginFramework
             return reinterpret_cast<Mesh &(*)(Mesh *, Mesh &&)>(0x509284)(this, std::move(other));
         }
 
-        void render(MaterialPtr &materialPtr, TexturePtr &texturePtr, int startOffset, int count)
+        void render(MaterialPtr &materialPtr, TexturePtr &texturePtr, int startOffset, int count) const
         {
-            reinterpret_cast<void (*)(Mesh *, MaterialPtr &, TexturePtr &, int, int)>(0x717658)(this, materialPtr, texturePtr, startOffset, count);
+            reinterpret_cast<void (*)(const Mesh *, MaterialPtr &, TexturePtr &, int, int)>(0x717658)(this, materialPtr, texturePtr, startOffset, count);
+        }
+
+        void render(MaterialPtr &mat, TexturePtr &tex1, TexturePtr &tex2, TexturePtr &tex3, int startOffset, int count) const
+        {
+            reinterpret_cast<void (*)(const Mesh *, MaterialPtr &, TexturePtr &, TexturePtr &, TexturePtr &, int, int)>(0x71731C)(this, mat, tex1, tex2, tex3, startOffset, count);
         }
 
     private:
-        gstd::type_unknown<100> todo;
+        unknown_t<100> todo;
     };
 }    // namespace MC3DSPluginFramework

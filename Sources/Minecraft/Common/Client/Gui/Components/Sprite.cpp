@@ -1,5 +1,6 @@
 #include "Sprite.hpp"
 #include "Minecraft/Common/Client/Game/MinecraftGame.hpp"
+#include "Minecraft/Common/Client/Renderer/Renderer/ShaderColor.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -19,7 +20,7 @@ namespace MC3DSPluginFramework
     {
         if (mVisible)
         {
-            Unanalyzed::setShaderColor(mColor);
+            ShaderColor::currentShaderColor.setColor(mColor);
             mMeshRef.render(mMaterialPtr, mTexturePtr, 0, 0);
         }
     }

@@ -7,7 +7,7 @@ namespace MC3DSPluginFramework
 {
     class NinePatchLayer;
 
-    class PauseScreen : public Screen, public GuiElement_UnknownClass1
+    class PauseScreen : public Screen, public ILocalizable
     {
         USE_GAME_ALLOCATOR
     private:
@@ -16,15 +16,19 @@ namespace MC3DSPluginFramework
     public:
         PauseScreen(MinecraftGame *minecraftGame, ClientInstance *clientInstance);
         ~PauseScreen() override;
-        bool         onBack(int p1) override;
-        bool         Unknown40() override;
+        bool         handleBackEvent(int p1) override;
+        bool         renderGameBehind() override;
         int          getUseScreen() override;
         gstd::string getName() override;
         void         render(int touchX, int touchY, int useScreen, float tick) override;
         void         setupComponents() override;
-        void         buttonPressed(BaseButton &button) override;
+        void         _buttonClicked(BaseButton &button) override;
         virtual void renderBottom();
         virtual void renderTop();
+
+    private:
+        void setupButtons();
+        void appendButton(int id, const gstd::string &localizeKey, int x, int y);
 
     private:
         // 0x99D898

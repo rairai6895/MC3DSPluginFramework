@@ -25,7 +25,7 @@ namespace MC3DSPluginFramework
         mDownedBackground->setSize(w, h);
         mInActiveBackground->setSize(w, h);
 
-        if (FUN_005e6338(touchX, touchY))
+        if (isPressed(touchX, touchY))
         {
             mDownedBackground->draw(Tessellator::instance, x, y);
             return;
@@ -44,10 +44,29 @@ namespace MC3DSPluginFramework
     // +0xA8
     void GuiButton::buildBackground()
     {
-        NinePatchFactory factory(mMinecraftGame->getTextures(), ResourceLocation("textures/gui/spritesheet", 0));
+        NinePatchFactory builder(mMinecraftGame->getTextures(), ResourceLocation("textures/gui/spritesheet", 0));
 
-        mDefaultBackground  = factory.createSymmetrical(IntRectangle(64, 144, 8, 8), 2, 2, mWidth, mHeight);
-        mDownedBackground   = factory.createSymmetrical(IntRectangle(56, 144, 8, 8), 2, 2, mWidth, mHeight);
-        mInActiveBackground = factory.createSymmetrical(IntRectangle(64, 208, 8, 8), 2, 2, mWidth, mHeight);
+        mDefaultBackground  = builder.createSymmetrical(IntRectangle(64, 144, 8, 8), 2, 2, mWidth, mHeight);
+        mDownedBackground   = builder.createSymmetrical(IntRectangle(56, 144, 8, 8), 2, 2, mWidth, mHeight);
+        mInActiveBackground = builder.createSymmetrical(IntRectangle(64, 208, 8, 8), 2, 2, mWidth, mHeight);
+    }
+
+    // FUN_0x5DB304
+    void GuiButton::buildBackground(const ResourceLocation &loc, const IntRectangle &src1, const IntRectangle &src2, const IntRectangle &src3, int xCutAt, int yCutAt, int w, int h)
+    {
+        mWidth  = w;
+        mHeight = h;
+
+        NinePatchFactory builder(mMinecraftGame->getTextures(), loc);
+
+        this->mDefaultBackground  = builder.createSymmetrical(src1, xCutAt, yCutAt, w, h);
+        this->mDownedBackground   = builder.createSymmetrical(src2, xCutAt, yCutAt, w, h);
+        this->mInActiveBackground = builder.createSymmetrical(src3, xCutAt, yCutAt, w, h);
+    }
+
+    // FUN_0x5DB488
+    void GuiButton::buildBackground(const ResourceLocation &loc, const IntRectangle &src1, const IntRectangle &src2, int xCutAt, int yCutAt, int w, int h)
+    {
+        buildBackground(loc, src1, src2, src1, xCutAt, yCutAt, w, h);
     }
 }    // namespace MC3DSPluginFramework

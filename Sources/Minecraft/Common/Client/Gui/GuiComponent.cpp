@@ -50,7 +50,50 @@ namespace MC3DSPluginFramework
     void GuiComponent::drawCenteredString(Font *font, gstd::string str, int x, int y, const Color &color, bool unknown)
     {
         int w = font->getTextWidth(str, false, 1.f);
-        font->drawWithShadow((x - w / 2), (y + 5), 1.f, str, color, unknown, 0);
+        font->drawWithShadow(str, (x - w / 2), (y + 5), 1.f, color, unknown, 0);
+    }
+
+    void GuiComponent::blit(TexturePtr &texturePtr, int x, int y, int u, int v, int w, int h, int texWidth, int texHeight, MaterialPtr *materialPtr)
+    {
+        using sig = void (*)(GuiComponent *, TexturePtr &, int, int, int, int, int, int, int, int, MaterialPtr *);
+        sig(0x28BD18)(this, texturePtr, x, y, u, v, w, h, texWidth, texHeight, materialPtr);
+    }
+
+    // FUN_0x6CFD8C
+    void GuiComponent::rectUV(float x, float y, float w, float h, float u, float v, float uw, float vh, float texW, float texH)
+    {
+        constexpr float z = 0.0f;
+
+        if (uw == 0.0f)
+            uw = w;
+        if (vh == 0.0f)
+            vh = h;
+
+        const float u0 = u / texW;
+        const float u1 = (u + uw) / texW;
+        const float v0 = v / texH;
+        const float v1 = (v + vh) / texH;
+
+        Tessellator &t = Tessellator::instance;
+        t.vertexUV(x, y + h, z, u0, v1);
+        t.vertexUV(x + w, y + h, z, u1, v1);
+        t.vertexUV(x + w, y, z, u1, v0);
+        t.vertexUV(x, y, z, u0, v0);
+    }
+
+    // FUN_0x28C61C
+    GuiComponent &GuiComponent::getInstance()
+    {
+        if (!mInstance)
+            mInstance = gstd::make_unique<GuiComponent>();
+
+        return *mInstance;
+    }
+
+    // FUN_0x6CFE70
+    MaterialPtr &GuiComponent::getMaterialPtr(int index)
+    {
+        return Materials::materials[index];
     }
 
     void GuiComponent::drawRect(int x, int y, int w, int h, const Color &color)

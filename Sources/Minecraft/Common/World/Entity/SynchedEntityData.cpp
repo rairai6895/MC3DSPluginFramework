@@ -26,22 +26,60 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x6F2CEC
-    SynchedEntityData::DataItemBase *SynchedEntityData::_find(u16 id) const
+    SynchedEntityData::DataItemBase *SynchedEntityData::_find(short id) const
     {
         // 未初期化値を避けるため？
         return id < mDataItems.size() ? mDataItems[id].get() : nullptr;
     }
 
     // FUN_0x38601C
-    SynchedEntityData::DataItemBase &SynchedEntityData::_get(u16 id) const
+    SynchedEntityData::DataItemBase *SynchedEntityData::_get(short id) const
     {
-        if (!_find(id))
-            LOG("Data item not found", _find(id), 0);
-
-        return *_find(id);
+        ASSERT(_find(id), "Data item not found");
+        return _find(id);
     }
 
-    gstd::string &SynchedEntityData::getString(u16 id) const
+    char SynchedEntityData::getByte(short id) const
+    {
+        DataItemBase *item = _find(id);
+
+        if (!item || item->getType() != DataTypeMap::typeFor<char>())
+            return 0;
+
+        return reinterpret_cast<DataItem<char> *>(item)->mData;
+    }
+
+    short SynchedEntityData::getShort(short id) const
+    {
+        DataItemBase *item = _find(id);
+
+        if (!item || item->getType() != DataTypeMap::typeFor<short>())
+            return 0;
+
+        return reinterpret_cast<DataItem<short> *>(item)->mData;
+    }
+
+    int SynchedEntityData::getInt(short id) const
+    {
+        DataItemBase *item = _find(id);
+
+        if (!item || item->getType() != DataTypeMap::typeFor<int>())
+            return 0;
+
+        return reinterpret_cast<DataItem<int> *>(item)->mData;
+    }
+
+    float SynchedEntityData::getFloat(short id) const
+    {
+        DataItemBase *item = _find(id);
+
+        if (!item || item->getType() != DataTypeMap::typeFor<float>())
+            return 0;
+
+        return reinterpret_cast<DataItem<float> *>(item)->mData;
+    }
+
+    gstd::string &SynchedEntityData::getString(short id) const
     {
         DataItemBase *item = _find(id);
 
@@ -50,4 +88,15 @@ namespace MC3DSPluginFramework
 
         return reinterpret_cast<DataItem<gstd::string> *>(item)->mData;
     }
+
+    s64 SynchedEntityData::getInt64(short id) const
+    {
+        DataItemBase *item = _find(id);
+
+        if (!item || item->getType() != DataTypeMap::typeFor<s64>())
+            return 0;
+
+        return reinterpret_cast<DataItem<s64> *>(item)->mData;
+    }
+
 }    // namespace MC3DSPluginFramework

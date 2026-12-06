@@ -34,14 +34,14 @@ namespace MC3DSPluginFramework
     private:
         // 0x9A2804
 
-        gstd::string                mUnk1;    // +0x4
-        gstd::string                mUnk2;    // +0x8
-        TexturePtr                  mUnk3;    // +0xC
-        gstd::type_unknown<0x1FC0> *mUnk4;    // +0x2C
-        int                         mUnk5;    // +0x30
-        int                         mUnk6;    // +0x34
-        gstd::string                mUnk7;    // +0x38
-        char                        mUnk8;    // +0x3C
+        gstd::string       mUnk1;    // +0x4 SkinName
+        gstd::string       mUnk2;    // +0x8
+        TexturePtr         mUnk3;    // +0xC
+        unknown_t<0x1FC0> *mUnk4;    // +0x2C
+        int                mUnk5;    // +0x30
+        int                mUnk6;    // +0x34
+        gstd::string       mUnk7;    // +0x38
+        char               mUnk8;    // +0x3C
     };
 
     // "C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\src\\common\\client\\gui\\components\\SkinRenderer.cpp"
@@ -60,9 +60,9 @@ namespace MC3DSPluginFramework
             reinterpret_cast<SkinRenderer *(*)(SkinRenderer *, MinecraftGame *, int, int, float, Mode, u8, float)>(0x1EC930)(this, minecraftGame, x, y, z, mode, p6, p7);
         }
 
-        void render(float unknown)
+        void render()
         {
-            reinterpret_cast<void (*)(SkinRenderer *, float)>(0x1EC148)(this, unknown);
+            reinterpret_cast<void (*)(SkinRenderer *)>(0x1EC148)(this);
         }
 
         // FUN_0x1EC110

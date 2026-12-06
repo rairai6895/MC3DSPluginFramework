@@ -1,10 +1,12 @@
-#include "Minecraft/Common/Client/Gui/Screens/MainMenuScreen.hpp"
+#include "MainMenuScreen.hpp"
+#include "../../Game/MinecraftGame.hpp"
+#include "../../Input/ClientInputHandler.hpp"
+#include "../../Locale/Language.hpp"
+#include "../../Player/SkinRepository.hpp"
 #include "../Components/IconButton.hpp"
-#include "Minecraft/Common/Client/Game/MinecraftGame.hpp"
-#include "Minecraft/Common/Client/Gui/Components/SkinRenderer.hpp"
-#include "Minecraft/Common/Client/Gui/Gui/Font.hpp"
-#include "Minecraft/Common/Client/Input/ClientInputHandler.hpp"
-#include "Minecraft/Common/Client/Player/SkinRepository.hpp"
+#include "../Components/NinePatch.hpp"
+#include "../Components/SkinRenderer.hpp"
+#include "../Gui/Font.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -13,20 +15,20 @@ namespace MC3DSPluginFramework
         Screen(minecraftGame, clientInstance),
         mCubemapBackgroundScreen(cubemapBackgroundScreen),
         mDrawPopUp(false),
-        mUnk26(0),
-        mUnk27(0),
-        mUnk28(0),
-        mUnk29(0),
-        mUnk30(0),
-        mUnk31(0),
-        mUnk32(0),
+        m0xA5(0),
+        mPopUpWidth(0),
+        mPopUpHeight(0),
+        m0xB0(0),
+        m0xB4(0),
+        m0xB8(0),
+        m0xBC(0),
         mCopyrightDrawX(0),
         mVersion(getVersionString()),
         mVersionDrawX(0)
     {
         ClientInputHandler &ctrl = minecraftGame->getClientInputHandler();
-        mUnk36                   = ctrl.FUN_0012d628("button.menu_ok");
-        mUnk37                   = ctrl.FUN_0012d628("button.menu_cancel");
+        m0xD0                    = ctrl.FUN_0012d628("button.menu_ok");
+        m0xD2                    = ctrl.FUN_0012d628("button.menu_cancel");
     }
 
     // FUN_0x26FA34
@@ -38,7 +40,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x26F894
     // +0x38
-    void MainMenuScreen::Unknown13()
+    void MainMenuScreen::tick()
     {
         if (!mSkinRenderer)
             return;
@@ -53,7 +55,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x26E9A8
     // +0x78
-    bool MainMenuScreen::onBack(int p1)
+    bool MainMenuScreen::handleBackEvent(int p1)
     {
         return true;
     }
@@ -126,7 +128,16 @@ namespace MC3DSPluginFramework
 
         mSkinRenderer = gstd::make_unique<SkinRenderer>(mMinecraftGame, 50, 80, 5.f, SkinRenderer::Mode::ControlHead, 1, 5.f);
 
-        // todo: ポップアップ系の処理
+        _setupPatchPopup();
+
+        if (!mDrawPopUp)
+        {
+            for (auto &b : mButtons)
+                mTabButtons.push_back(b);
+
+            FUN_0061f300(0);
+            updateComponentSelections();
+        }
 
         mTabButtons = mButtons;
     }
@@ -138,23 +149,41 @@ namespace MC3DSPluginFramework
         mVersionDrawX   = 320 - mFont->getTextWidth(mVersion, false, 1.f);
     }
 
+    // FUN_0x26E9B0
     // +0x148
-    void MainMenuScreen::Unknown82(int p1, int p2)
+    void MainMenuScreen::handleKeyRelease(int p1)
     {
-        reinterpret_cast<void (*)(MainMenuScreen *, int, int)>(0x26E9B0)(this, p1, p2);
+        reinterpret_cast<void (*)(MainMenuScreen *, int)>(0x26E9B0)(this, p1);
     }
 
+    // FUN_0x26E838
+    // FUN_0x26E840
     // +0x164
-    void MainMenuScreen::buttonPressed(BaseButton &button)
+    void MainMenuScreen::_buttonClicked(BaseButton &button)
     {
         reinterpret_cast<void (*)(MainMenuScreen *, BaseButton &)>(0x26E840)(this, button);
     }
 
-    // FUN_0x26E838
-    // Screen_UnknownClass2の仮想関数のオーバーライド
-    void MainMenuScreen::Unknown1(BaseButton &button)
+    void MainMenuScreen::_setupPatchPopup()
     {
-        MainMenuScreen::buttonPressed(button);
+        mDrawPopUp = mMinecraftGame->getOptions().m0x1E4 < 9;
+
+        if (!mDrawPopUp)
+            return;
+
+        mPopUp     = I18n::get("menu.patchPopup.patch1.title");
+        mPopUpDesc = I18n::get("menu.patchPopup.patch1.desc");
+
+        mPopUpWidth  = mFont->getTextWidth(mPopUp, false, 1.0f) + 60;
+        int titleH   = mFont->getTextHeight(mPopUp);
+        int descH    = mFont->getTextHeight(mPopUpDesc, (int)mPopUpWidth - 20, 0);
+        mPopUpHeight = descH + titleH + 26;
+
+        NinePatchFactory builder(mMinecraftGame->getTextures(), *(ResourceLocation *)0xABFD74);
+        mPopUpBackground = builder.createSymmetrical(IntRectangle(88, 168, 8, 8), 3, 3, mPopUpWidth, mPopUpHeight);
+
+        for (int i = mButtons.size() - 1; i >= 0; --i)
+            mButtons[i]->mActive = false;
     }
 
 }    // namespace MC3DSPluginFramework

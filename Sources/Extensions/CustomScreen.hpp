@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Minecraft/Common/Client/Game/MinecraftGame.hpp"
 #include "Minecraft/Common/Client/Gui/Components/IconButton.hpp"
 #include "Minecraft/Common/Client/Gui/Components/NinePatch.hpp"
 #include "Minecraft/Common/Client/Gui/Components/OptionItem.hpp"
@@ -46,7 +47,7 @@ namespace MC3DSPluginFramework
             mSprite1              = gstd::make_unique<Sprite>(mMinecraftGame, 7, 7, 16, 16, loc, 200, 25, 8, 8);
         }
 
-        void buttonPressed(BaseButton &b) override
+        void _buttonClicked(BaseButton &b) override
         {
             switch (b.getId())
             {
@@ -63,7 +64,7 @@ namespace MC3DSPluginFramework
             }
         }
 
-        bool onBack(int p1) override
+        bool handleBackEvent(int p1) override
         {
             SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
             return true;
@@ -77,7 +78,7 @@ namespace MC3DSPluginFramework
         */
 
         // +0x18
-        void Unknown5() override
+        void onInternetUpdate() override
         {
             SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
             return;
@@ -85,41 +86,35 @@ namespace MC3DSPluginFramework
 
         // 表示したときに呼ばれる
         // +0x1C
-        void Unknown6() override
+        void onFocusGained() override
         {
             SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
-            return;
-        }
-
-        void Unknown24(int p1) override
-        {
-            SystemMessagesScreen::RunningInstance->pushMessage(CTRPluginFramework::Utils::ToHex(p1).c_str(), 0);
             return;
         }
 
         // tick?
         // trueを返すようにしないとバグるっぽい？
         // LevelRendererで呼ばれてる
-        bool Unknown40() override
+        bool renderGameBehind() override
         {
             return true;
         }
 
         // cスティックとスライドパッドを動かすと呼ばれる
-        bool disableCstick() override
+        bool absorbsInput() override
         {
             return *(bool *)0x918F01;
         }
 
         // ZLZR、左右十字でのホットバー操作を受け付けるか
-        bool allowsHotbarInput() override
+        bool isModal() override
         {
             return false;
         }
 
         // 下画面タッチ時に二回呼ばれて、他のボタンを押したあとに下画面タッチすると、再度2回呼ばれる
         // UIが手前に来た際にも一度呼ばれる
-        bool Unknown45() override
+        bool shouldStealMouse() override
         {
             return *(bool *)0x918F03;
         }
@@ -136,7 +131,7 @@ namespace MC3DSPluginFramework
             return true;
         }
 
-        bool Unknown51() override
+        bool isPauseScreen() override
         {
             // SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
             return *(bool *)0x918F06;
@@ -144,13 +139,13 @@ namespace MC3DSPluginFramework
 
         // 他スクリーンがあると非表示
         // isOverlayより優先される
-        bool renderBehind() override
+        bool renderOnlyWhenTopMost() override
         {
             return false;
         }
 
         // ポーズ中以外の時に呼ばれてる
-        bool Unknown55() override
+        bool ignoreAsTop() override
         {
             // SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
             return *(bool *)0x918F08;
@@ -165,28 +160,6 @@ namespace MC3DSPluginFramework
             return *(bool *)0x918F09;
         }
         */
-
-        void Unknown86(int p1, float x, float y) override
-        {
-            // Cスティック動かすとunknown3は1、離すとunknown3が3になる。スティックを動かすと0
-            // unknown3はInputHandlerのメンバーから来てる
-
-            // SystemMessagesScreen::RunningInstance->pushMessage(std::to_string(x).c_str(), 0);
-            // SystemMessagesScreen::RunningInstance->pushMessage(std::to_string(y).c_str(), 0);
-            // SystemMessagesScreen::RunningInstance->pushMessage(CTRPluginFramework::Utils::ToHex(unknown3).c_str(), 0);
-        }
-
-        bool Unknown87() override
-        {
-            SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
-            return *(bool *)0x918F0A;
-        }
-
-        bool Unknown96() override
-        {
-            SystemMessagesScreen::RunningInstance->pushMessage(__func__, 0);
-            return *(bool *)0x918F0B;
-        }
 
         int getUseScreen() override
         {
@@ -206,7 +179,7 @@ namespace MC3DSPluginFramework
                 int          w = mFont->getTextWidth(str, 0, 1);
                 int          h = mFont->getTextHeight(str, 0, 1);
                 GuiComponent::drawRect(0, 0, w + 10, h + 10, Color(0, 0, 0, 0.5f));
-                mFont->drawWithShadow(2, 5, 5, str, Color(0, 1, 0), 0, -1);
+                mFont->drawWithShadow(str, 2, 5, 5, Color(0, 1, 0), 0, -1);
             }
 
             if (useScreen & UseScreen::Bottom)

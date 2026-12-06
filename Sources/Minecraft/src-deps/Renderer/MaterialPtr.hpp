@@ -12,6 +12,7 @@ namespace MC3DSPluginFramework
     class MaterialPtr
     {
     public:
+        MaterialPtr();
         MaterialPtr(RenderMaterialGroup *renderMaterialGroup, gstd::string name);
         ~MaterialPtr();
 

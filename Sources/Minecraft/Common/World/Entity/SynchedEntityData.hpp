@@ -62,7 +62,7 @@ namespace MC3DSPluginFramework
         class DataItemBase
         {
         public:
-            DataItemBase(DataType type, u16 id) :
+            DataItemBase(DataType type, short id) :
                 mType(type),
                 mId(id),
                 mDirty(true)
@@ -76,7 +76,7 @@ namespace MC3DSPluginFramework
                 return mType;
             }
 
-            u16 getId()
+            short getId()
             {
                 return mId;
             }
@@ -98,7 +98,7 @@ namespace MC3DSPluginFramework
 
         private:
             DataType mType;    // +0x4
-            u16      mId;    // +0x6
+            short    mId;    // +0x6
             bool     mDirty;    // +0x8
         };
 
@@ -131,34 +131,68 @@ namespace MC3DSPluginFramework
 
         void          setDirty(DataItemBase &item);
         void          resetDirty();
-        DataItemBase *_find(u16 id) const;
-        DataItemBase &_get(u16 id) const;
-
-        // get系はテンプレートかもだけど、stringだけ参照返しで最適化されてるのか、別関数にしてるのかわからない
-
-        gstd::string &getString(u16 id) const;
+        DataItemBase *_find(short id) const;
+        DataItemBase *_get(short id) const;
 
         template <typename T>
-        bool getFlag(u16 id, int flag)
+        void set(short id, const T &data)
+        {
+            DataItemBase *item = _get(id);
+            if (!item)
+            {
+                LOG_V(0x40000000, LogLevel::Error, "DataItem not found!\n");
+            }
+            else if (item->getType() == DataTypeMap::typeFor<T>())
+            {
+                DataItem<T> *target = reinterpret_cast<DataItem<T> *>(item);
+                if (target->mData != data)
+                {
+                    target->mData = data;
+                    target->setDirty();
+
+                    short _id = target->getId();
+
+                    if (mMinDirty >= _id)
+                    {
+                        mMinDirty = _id;
+                    }
+                    if (mMaxDirty <= _id)
+                    {
+                        mMaxDirty = _id;
+                    }
+                }
+            }
+            else
+            {
+                LOG(validType, "Wrong value type for this ID!");
+            }
+        }
+
+        char          getByte(short id) const;
+        short         getShort(short id) const;
+        int           getInt(short id) const;
+        float         getFloat(short id) const;
+        gstd::string &getString(short id) const;
+        s64           getInt64(short id) const;
+
+        template <typename T>
+        bool getFlag(short id, int flag)
         {
             DataItemBase *item = _find(id);
 
             if (!item)
                 return false;
 
-            if (!(_find(id)->getType() == DataTypeMap::typeFor<T>()))
-                LOG("Wrong value type for this ID!", _find(id)->getType() == DataTypeMap::typeFor<T>(), 0);
-
+            ASSERT(_find(id)->getType() == DataTypeMap::typeFor<T>(), "Wrong value type for this ID!");
             return reinterpret_cast<DataItem<T> *>(item)->mData & (1 << flag);
         }
 
         template <typename T>
-        void setFlag(u16 id, int flag)
+        void setFlag(short id, int flag)
         {
-            if (!(_get(id).getType() == DataTypeMap::typeFor<T>()))
-                LOG("Wrong value type for this ID!", _get(id).getType() == DataTypeMap::typeFor<T>(), 0);
+            ASSERT(_find(id)->getType() == DataTypeMap::typeFor<T>(), "Wrong value type for this ID!");
 
-            DataItem<T> *item     = reinterpret_cast<DataItem<T> *>(&_get(id));
+            DataItem<T> *item     = reinterpret_cast<DataItem<T> *>(_get(id));
             bool         prevFlag = item->mData & flag;
             item->mData |= (1 << flag);
 
@@ -167,12 +201,11 @@ namespace MC3DSPluginFramework
         }
 
         template <typename T>
-        void clearFlag(u16 id, int flag)
+        void clearFlag(short id, int flag)
         {
-            if (!(_get(id).getType() == DataTypeMap::typeFor<T>()))
-                LOG("Wrong value type for this ID!", _get(id).getType() == DataTypeMap::typeFor<T>(), 0);
+            ASSERT(_find(id)->getType() == DataTypeMap::typeFor<T>(), "Wrong value type for this ID!");
 
-            DataItem<T> *item     = reinterpret_cast<DataItem<T> *>(&_get(id));
+            DataItem<T> *item     = reinterpret_cast<DataItem<T> *>(_get(id));
             bool         prevFlag = item->mData & flag;
             item->mData &= ~(1 << flag);
 
@@ -182,8 +215,8 @@ namespace MC3DSPluginFramework
 
     private:
         gstd::vector<gstd::unique_ptr<DataItemBase>> mDataItems;
-        u16                                          mMinDirty;
-        u16                                          mMaxDirty;
+        short                                        mMinDirty;
+        short                                        mMaxDirty;
     };
 
 #define MAPPING(type, enum)                                                            \

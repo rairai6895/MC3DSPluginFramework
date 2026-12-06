@@ -5,6 +5,18 @@
 
 namespace MC3DSPluginFramework
 {
+    struct SelectedSlot
+    {
+        SelectedSlot(int id, int index) :
+            mId(id), mIndex(index) {}
+
+        SelectedSlot(const SelectedSlot &other) :
+            mId(other.mId), mIndex(other.mIndex) {}
+
+        int mId;
+        int mIndex;
+    };
+
     class Container
     {
     public:
@@ -33,6 +45,7 @@ namespace MC3DSPluginFramework
 
         virtual size_t getContainerSize() = 0;    // +0x28
 
+        // getMaxStackSize
         virtual int vFunc0x2C() = 0;
 
         virtual void vFunc0x30() = 0;
@@ -89,10 +102,10 @@ namespace MC3DSPluginFramework
     protected:
         // 0x9D3570
 
-        u8                                                    m0x4;
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> m0x8;
-        gstd::map<gstd::type_unknown<>, gstd::type_unknown<>> m0x24;
-        gstd::string                                          m0x40;
-        u8                                                    m0x44;
+        u8            m0x4;
+        unknown_map_t m0x8;
+        unknown_map_t m0x24;
+        gstd::string  m0x40;
+        u8            m0x44;
     };
 }    // namespace MC3DSPluginFramework

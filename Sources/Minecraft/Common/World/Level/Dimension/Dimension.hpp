@@ -1,41 +1,23 @@
 #pragma once
 
-#include "Minecraft/Common/NBT/CompoundTag.hpp"
-#include "Minecraft/Common/Network/Packet/Packet.hpp"
-#include "Minecraft/Common/World/Level/Level.hpp"
-#include "Minecraft/Helper/GameEnums.hpp"
+#include "../LevelListener.hpp"
+#include "../RuntimeLightingManager.hpp"
+#include "../SavedData/SavedData.hpp"
+#include "Minecraft/gstd/gstd.hpp"
 
 namespace MC3DSPluginFramework
 {
-    namespace DimensionId
-    {
-        enum {
-            Overworld,
-            Nether,
-            TheEnd,
-        };
-    }    // namespace DimensionId
-
     class Level;
+    class Entity;
+    class Packet;
+    class Player;
 
-    class Dimension_UnknownClass
+    class Dimension : public LevelListener, public SavedData
     {
     public:
-        virtual ~Dimension_UnknownClass();
-
-        virtual void restore(CompoundTag *data);
-        virtual void Unknown1(void);
-
-    private:
-        // 9D6CE0
-    };
-
-    class Dimension
-    {
-    public:
-        Dimension(Level *level, u32 unknown1, u32 unknown2)
+        int getId() const
         {
-            reinterpret_cast<Dimension *(*)(Dimension *, Level *, u32, u32)>(0x66E550)(this, level, unknown1, unknown2);
+            return m0x80;
         }
 
         Level *getLevel()
@@ -43,148 +25,182 @@ namespace MC3DSPluginFramework
             return mLevel;
         }
 
-        void sendPacketForEntity(Entity *e, const SendEntityMotionPacket &packet, u32 unknown1)
-        {
-            // パケットの型は親クラスのかもしれない
-            reinterpret_cast<void (*)(Dimension *, Entity *, const SendEntityMotionPacket &, u32)>(0x60D090)(this, e, packet, unknown1);
-        }
+        void sendPacketForPosition(const BlockPos &pos, const Packet &packet, Player *except);
+        void addBlockToLighting(const BlockPos &pos);
 
     public:
-        virtual ~Dimension() = 0;
-        virtual void       Unknown1(void);
-        virtual void       Unknown2(void);
-        virtual void       Unknown3(void);
-        virtual void       Unknown4(u32 unknown1, u32 unknown2, u32 unknown3, u32 unknown4, u32 unknown5, u32 unknown6);
-        virtual void       Unknown5(void);    // this
-        virtual void       Unknown6(void);
-        virtual void       Unknown7(void);
-        virtual void       Unknown8(u32 unknown1, u32 unknown2, u32 unknown3, u32 unknown4);
-        virtual void       Unknown9(u32 unknown1, u32 unknown2, u32 unknown3, u32 unknown4, u32 unknown5, u32 unknown6, u32 unknown7, u32 unknown8);
-        virtual void       Unknown10(void) = 0;
-        virtual void       Unknown11(void) = 0;
-        virtual void       Unknown12(void);
-        virtual void       Unknown13(void) = 0;
-        virtual void       Unknown14(void);
-        virtual void       Unknown15(void);
-        virtual void       Unknown16(u32 unknown1, u32 unknown2, u32 unknown3);
-        virtual void       Unknown17(void);
-        virtual void       Unknown18(void);
-        virtual void       Unknown19(void);
-        virtual void       Unknown20(void);
-        virtual void       Unknown21(void);
-        virtual void       Unknown22(void);
-        virtual void       Unknown23(void);
-        virtual void       Unknown24(void);
-        virtual void       Unknown25(void) = 0;
-        virtual void       Unknown26(void);    // 0x9B0810
-        virtual void       Unknown27(void);    // this
-        virtual void       Unknown28(u32 unknown1, u32 unknown2, u32 unknown3, u32 unknown4);
-        virtual void       Unknown29(void);    // TickCounter?
-        virtual void       Unknown30(void);    // this
-        virtual int        Unknown31(void);
-        virtual void       Unknown32(void) = 0;
-        virtual Vec3_Float Unknown33(void);
-        virtual float      Unknown34(void);
-        virtual void       Unknown35(void) = 0;
-        virtual void       Unknown36(void) = 0;
-        virtual int        Unknown37(void);
-        virtual int        Unknown38(void);
-        virtual void       Unknown39(void) = 0;
-        virtual void       Unknown40(u32 unknown1);
-        virtual int        Unknown41(void);
-        virtual void       Unknown42(void) = 0;
-        virtual float      Unknown43(void);
-        virtual void       Unknown44(void) = 0;
-        virtual int        Unknown45(void);
-        virtual bool       Unknown46(void);    // this
-        virtual int        convertXZToInt(const Vec3_Float &pos, bool isOverWorld);    // Z座標しか返ってこない(シグネチャが違うかもだけど分からん)
-        virtual void       loadLimboEntities(CompoundTag *limboEntities);
-        virtual void       saveLimboEntities(CompoundTag *out);
-        virtual void       sendBroadcast(u32 unknown1, u32 unknown2);
-        virtual void       Unknown51(u32 unknown1, u32 unknown2);
+        ~Dimension() override;
+
+        // FUN_0x66C460
+        // +0x14
+        void onBlockChanged(BlockSource &source, const BlockPos &pos, BlockData newData, BlockData oldData, char updateFlags, Entity *e) override;
+
+        // FUN_0x66BAFC
+        // +0x28
+        void onBlockEvent(BlockSource &source, int x, int y, int z, int, int) override;
+
+        // FUN_0x66bF7C
+        // +0x44
+        void onNewChunkFor(Entity *e, LevelChunk *lc) override;
+
+        // FUN_0x66D08C
+        // +0x50
+        void onLevelDestruction() override
+        {
+            return;
+        }
+
+        // FUN_0x66D6CC
+        virtual void vFunc0x70();
+
+        // FUN_0x66E2D4
+        virtual void vFunc0x74();
+
+        // FUN_0x66BCE0
+        virtual void vFunc0x78();
+
+        // FUN_0x66CB68
+        virtual void vFunc0x7C();
+
+        // FUN_0x739804
+        virtual int vFunc0x80()
+        {
+            return 1;
+        }
+
+        virtual void vFunc0x84() = delete;
+
+        // FUN_0x739390
+        virtual void vFunc0x88();
+
+        // FUN_0x73980C
+        virtual float vFunc0x8C()
+        {
+            return 1.f;
+        }
+
+        virtual void vFunc0x90() = delete;
+        virtual void vFunc0x94() = delete;
+
+        // FUN_0x73965C
+        virtual int vFunc0x98()
+        {
+            return 0;
+        }
+
+        // FUN_0x739388
+        // +0x9C
+        virtual bool canUseBed()
+        {
+            return true;
+        }
+
+        virtual void vFunc0xA0() = delete;
+
+        // FUN_0x7393E0
+        virtual void vFunc0xA4();
+
+        // FUN_0x7397FC
+        virtual int vFunc0xA8()
+        {
+            return 0;
+        }
+
+        virtual void vFunc0xAC() = delete;
+
+        // FUN_0x66D080
+        virtual float vFunc0xB0()
+        {
+            return 0.03125f;
+        }
+
+        virtual void vFunc0xB4() = 0;
+
+        // FUN_0x739844
+        virtual int vFunc0xB8()
+        {
+            return 1;
+        }
+
+        // FUN_0x739830
+        virtual void vFunc0xBC();
+
+        // FUN_0x739818
+        virtual Vec3<float> vFunc0xC0(Vec3<float> &v)
+        {
+            return v;
+        }
+
+        // FUN_0x66DB58
+        virtual void vFunc0xC4();
+
+        // FUN_0x66DFD0
+        virtual void vFunc0xC8();
+
+        // FUN_0x66C2DC
+        // +0xCC
+        virtual void sendBroadcast(const Packet &packet, Player *except);
+
+        // FUN_0x739584
+        virtual void vFunc0xD0();
 
     private:
-        // 0x9A5A8C
-        // 0x9D6CE0
-
         // 0x9D38A4
+        Level                        *mLevel;    // +0x10
+        u16                           m0x14;
+        gstd::unique_ptr<Level *>     m0x18;
+        int                           m0x1C;
+        int                           m0x20;
+        int                           m0x24;
+        unknown_map_t                 m0x28;
+        RecursiveLock                 m0x44;
+        BlockSource                  *mRegion;    // +0x50
+        int                           m0x54;
+        int                           m0x58;
+        int                           m0x5C;
+        int                           m0x60;
+        int                           m0x64;
+        int                           m0x68;
+        int                           m0x6C;
+        int                           m0x70;
+        int                           m0x74;
+        int                           m0x78;
+        u8                            m0x7C;
+        u8                            m0x7D;
+        int                           m0x80;
+        u8                            m0x84;
+        u8                            mHasCeiling;    // +0x85
+        u8                            m0x86;
+        u8                            m0x87;
+        u16                           m0x88;
+        float                         m0x8C;
+        float                         m0x90;
+        float                         m0x94;
+        float                         m0x98;
+        float                         m0x9C;
+        float                         m0xA0;
+        float                         m0xA4;
+        float                         m0xA8;
+        float                         m0xAC;
+        float                         m0xB0;
+        float                         m0xB4;
+        float                         m0xB8;
+        float                         m0xBC;
+        float                         m0xC0;
+        float                         m0xC4;
+        float                         m0xC8;
+        gstd::unique_ptr<unknown_t<>> m0xCC;
+        gstd::unique_ptr<unknown_t<>> m0xD0;
+        gstd::unique_ptr<unknown_t<>> m0xD4;
+        gstd::unique_ptr<unknown_t<>> mCircuitSystem;    // +0xD8
+        int                           m0xDC;
+        int                           m0xE0;
+        unknown_map_t                 m0xE4;
+        unknown_map_t                 m0x100;
+        unknown_map_t                 m0x11C;
+        int                           m0x138;
 
-        int          mId;
-        gstd::string mName;
-        Level       *mLevel;
-        u32          mUnk1;
-        u32          mUnk2;    // Level**?
-        u32          mUnk3;    // 3
-        void (*mUnk4)();
-        void (*mUnk5)();
-        gstd::map<u32, u32> mUnk6;
-        u32                 mUnk7;
-        u32                 mUnk8;
-        u32                 mUnk9;
-        u32                 mUnk10;
-        float               mUnk11;
-        float               mUnk12;
-        float               mUnk13;
-        u32                 mUnk14;    // float?
-        u32                 mUnk15;    // float?
-        u32                 mUnk16;    // float?
-        float               mUnk17;
-        u32                 mUnk18;    // float?
-        u32                 mUnk19;    // float?
-        float               mUnk20;
-        u32                 mUnk21;    // float?
-        u32                 mUnk22;    // float?
-        u32                 mUnk23;    // bools?
-        u32                 mUnk24;
-        float               mUnk25;
-        float               mUnk26;
-        float               mUnk27;
-        float               mUnk28;
-        float               mUnk29;
-        float               mUnk30;
-        float               mUnk31;
-        float               mUnk32;
-        float               mUnk33;
-        float               mUnk34;
-        float               mUnk35;
-        float               mUnk36;
-        float               mUnk37;
-        float               mUnk38;
-        float               mUnk39;
-        float               mUnk40;
-        float               mUnk41;
-        void               *mUnk42;
-        void               *mUnk43;    // Weather?
-        void               *mUnk44;
-        void               *mUnk45;
-        u32                 mUnk46;    // 2
-        u32                 mUnk47;    // 2
-        gstd::map<u32, u32> mUnk48;
-        gstd::map<u32, u32> mUnk49;
-        gstd::map<u32, u32> mUnk50;
-        u32                 mUnk51;
-        u32                 mUnk52;
-    };
-
-    class OverWorld
-    {
     public:
-        OverWorld(Level *level)
-        {
-            reinterpret_cast<void (*)(OverWorld *, Level *)>(0x2D4308)(this, level);
-        }
-
-    private:
-        // 0x9B07A0
-        // 0x9B087C
+        gstd::unique_ptr<RuntimeLightingManager> mRuntimeLightingManager;    // +0x13C
     };
-
-    class Nether
-    {
-    };
-
-    class TheEnd
-    {
-    };
-
 }    // namespace MC3DSPluginFramework

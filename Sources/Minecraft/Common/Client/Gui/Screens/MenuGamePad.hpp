@@ -11,17 +11,13 @@ namespace MC3DSPluginFramework
         // FUN_0x19BE58
         static void setX(int stickId, float set)
         {
-            if (!_isValidStick(stickId))
-                LOG("Only set valid sticks.", _isValidStick(stickId), 0);
-
+            ASSERT(_isValidStick(stickId), "Only set valid sticks.");
             *(float *)(0xAC0978 + stickId * 4 + -4) = set;
         }
 
         static void setY(int stickId, float set)
         {
-            if (!_isValidStick(stickId))
-                LOG("Only set valid sticks.", _isValidStick(stickId), 0);
-
+            ASSERT(_isValidStick(stickId), "Only set valid sticks.");
             *(float *)(0xAC0984 + stickId * 4 + -4) = set;
         }
 

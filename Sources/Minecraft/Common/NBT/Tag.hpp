@@ -36,7 +36,9 @@ namespace MC3DSPluginFramework
             Items,
             Item,
             tag,
-            ItemRotation;
+            ItemRotation,
+            map_uuid,    // 0xA34334
+            map_name_index;    // 0xA34338
 
         enum class Type {
             End,

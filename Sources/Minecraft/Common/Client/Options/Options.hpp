@@ -91,119 +91,140 @@ namespace MC3DSPluginFramework
         void  setInt(const Option &option, int value);
         int   getInt(const Option &option);
 
-    private:
-        gstd::string        mFile;    // +0 options.txt
-        u32                 mUnk1;    // +0x4
-        u32                 mUnk2;    // +0x8
-        u32                 mUnk3;    // +0xC
-        std::vector<void *> mOptionObserversBool;    // +0x10
-        std::vector<void *> mOptionObserversFloat;    // +0x1C
-        std::vector<void *> mOptionObserversInt;    // +0x28
-        std::vector<void *> mOptionObserversString;    // +0x34
-        std::vector<void *> mOptionLocks;    // +0x40
-        u8                  mUnk9;    // +0x4C
-        float               mMusic;    // +0x50
-        float               mSound;    // +0x54
-        float               mSensitivity1;    // +0x58  // unknown
-        float               mSensitivity2;    // +0x5C // unknown
-        bool                mInvertYAxis;    // +0x60
-        int                 mRenderDistance;    // +0x64
-        u32                 mUnk10;    // +0x68
-        bool                mViewBobbing;    // +0x6C
-        bool                mLimitFramerate;    // +0x6D
-        bool                mGraphics;    // +0x6E  // particle
-        bool                mTransparentleaves;    // +0x6F
-        bool                mUnk11;    // +0x70
-        bool                mUnk12;    // +0x71
-        bool                mUnk13;    // +0x72
-        bool                mUnk14;    // +0x73
-        bool                mAutojump;    // +0x74 // 0x341F3054
-        bool                mUnk15;    // +0x75
-        bool                mUnk16;    // +0x76
-        char                mUnk17;    // +0x77
-        void               *mUnk18;    // +0x78
-        void               *mUnk19;    // +0x7C
-        void               *mUnk20;    // +0x80
-        void               *mUnk21;    // +0x84
-        u32                 mUnk22;    // +0x88
-        void               *mUnk23;    // +0x8C
-        void               *mUnk24;    // +0x90
-        gstd::string        mLanguageLocale;    // +0x94   // 0x341F3074
-        int                 mUnk25;    // +0x98
-        u32                 mUnk26;    // +0x9C
-        u32                 mUnk27;    // +0xA0
-        u32                 mUnk28;    // +0xA4
-        u32                 mUnk29;    // +0xA8
-        u32                 mUnk30;    // +0xAC  // 0x341F308C
-        u32                 mUnk31;
-        u32                 mUnk32;
-        u32                 mUnk33;
-        u32                 mUnk34;
-        u32                 mUnk35;
-        u32                 mUnk36;
-        u32                 mUnk37;
-        u32                 mUnk38;
-        u32                 mUnk39;
-        u32                 mUnk40;
-        u32                 mUnk41;    // 0x341F30B8
-        u32                 mUnk42;
-        u32                 mUnk43;
-        u32                 mUnk44;
-        u32                 mUnk45;
-        u32                 mUnk46;
-        u32                 mUnk47;    // 0x341F30D0
-        u32                 mUnk48;
-        u32                 mUnk49;
-        u32                 mUnk50;
-        u32                 mUnk51;
-        bool                mUnk52;
-        bool                mUnk53;
-        bool                mUnk54;
-        bool                mUnk55;
-        float               mUnk56;
-        int                 mUnk57;
-        u32                 mUnk58;
-        float               mUnk59;
-        float               mUnk60;    // 0x341F30F8
-        u32                 mUnk61;    // bools or int
-        u32                 mUnk62;
-        u32                 mUnk63;    // bools
-        float               mUnk64;
-        float               mUnk65;
-        u32                 mUnk66;
-        gstd::string        mName;
-        gstd::string        mSkin;
-        gstd::string        mUnk67;
-        gstd::string        mUnk68;
-        gstd::string       *mUnk69;
-        u32                 mUnk70;
-        u32                 mUnk71;
-        u32                 mUnk72;
-        bool                mUnk73;
-        u32                 mUnk74;    // int? 1
-        u32                 mUnk75;    // int? 1
-        u32                 mUnk76;    // int? 7
-        u32                 mUnk77;    // int? 1
-        float               mUnk78;
-        u32                 mUnk79;
-        float               mUnk80;
-        u32                 mUnk81;    // bools
-        u32                 mUnk82;    // bools
-        u32                 mUnk83;
-        u32                 mUnk84;
-        u32                 mUnk85;    // bools?
-        u32                 mUnk86;    // -1
-        u32                 mUnk87;    // 0x341F316C -1
-        u32                 mUnk88;
-        u32                 mUnk89;
-        u32                 mUnk90;    // 1
-        u32                 mUnk91;    // 2
-        gstd::string        mLink1;    // http://127.0.0.1:8080/
-        gstd::string        mLink2;    // http://127.0.0.1:8085/
-        gstd::string        mLink3;    // http://pocket-dev.realms.minecraft.net/
-        gstd::string        mLink4;    // http://payments-dev.realms.minecraft.net/
-        u32                 mUnk92;    // 0x341F3190 3
+        gstd::string getUsername();
 
+    private:
+        gstd::string         mFile;    // +0 options.txt
+        int                  m0x4;    // +0x4
+        int                  m0x8;    // +0x8
+        int                  m0xC;    // +0xC
+        gstd::vector<void *> mOptionObserversBool;    // +0x10
+        gstd::vector<void *> mOptionObserversFloat;    // +0x1C
+        gstd::vector<void *> mOptionObserversInt;    // +0x28
+        gstd::vector<void *> mOptionObserversString;    // +0x34
+        gstd::vector<void *> mOptionLocks;    // +0x40
+        u8                   m0x4C;    // +0x4C
+        float                mMusic;    // +0x50
+        float                mSound;    // +0x54
+        float                mSensitivity1;    // +0x58
+        float                mSensitivity2;    // +0x5C
+        bool                 mInvertYAxis;    // +0x60
+        int                  mRenderDistance;    // +0x64
+        int                  m0x68;    // +0x68
+        bool                 mViewBobbing;    // +0x6C
+        bool                 mLimitFramerate;    // +0x6D
+        bool                 mGraphics;    // +0x6E
+        bool                 mTransparentleaves;    // +0x6F
+        bool                 m0x70;    // +0x70
+        bool                 m0x71;    // +0x71
+        bool                 m0x72;    // +0x72
+        bool                 m0x73;    // +0x73
+        bool                 mAutojump;    // +0x74
+        bool                 m0x75;    // +0x75
+        bool                 m0x76;    // +0x76
+        char                 m0x77;    // +0x77
+        void                *m0x78;    // +0x78
+        void                *m0x7C;    // +0x7C
+        void                *m0x80;    // +0x80
+        void                *m0x84;    // +0x84
+        int                  m0x88;    // +0x88
+        void                *m0x8C;    // +0x8C
+        void                *m0x90;    // +0x90
+        gstd::string         mLanguageLocale;    // +0x94
+        int                  m0x98;    // +0x98
+        int                  m0x9C;    // +0x9C
+        bool                 mHidegui;    // +0xA0
+        int                  m0xA4;    // +0xA4
+        int                  mPersonPerspective;    // +0xA8
+        int                  m0xAC;    // +0xAC
+        int                  m0xB0;
+        int                  m0xB4;
+        int                  m0xB8;
+        int                  m0xBC;
+        int                  m0xC0;
+        int                  m0xC4;
+        int                  m0xC8;
+        int                  m0xCC;
+        int                  m0xD0;
+        int                  m0xD4;
+        int                  m0xD8;
+        int                  m0xDC;
+        int                  m0xE0;
+        int                  m0xE4;
+        int                  m0xE8;
+        int                  m0xEC;
+        int                  m0xF0;
+        int                  m0xF4;
+        int                  m0xF8;
+        int                  m0xFC;
+        int                  m0x100;
+        bool                 m0x104;
+        bool                 m0x105;
+        bool                 m0x106;
+        bool                 m0x107;
+        float                m0x108;
+        int                  m0x10C;
+        int                  m0x110;
+        float                m0x114;
+        float                m0x118;
+        int                  m0x11C;    // bools or int
+        int                  m0x120;
+        int                  m0x124;    // bools
+        float                m0x128;
+        float                m0x12C;
+        int                  m0x130;
+        gstd::string         mUsername;    // +0x134
+        gstd::string         mSkin;    // +0x138
+        gstd::string         m0x13C;
+        gstd::string         m0x140;
+        gstd::string        *m0x144;
+        int                  m0x148;
+        int                  m0x14C;
+        int                  m0x150;
+        bool                 m0x154;
+        int                  m0x158;    // int? 1
+        int                  m0x15C;    // int? 1
+        int                  m0x160;    // int? 7
+        int                  m0x164;    // int? 1
+        float                m0x168;
+        u32                  m0x16C;
+        float                m0x170;
+        int                  m0x174;    // bools
+        int                  m0x178;    // bools
+        int                  m0x17C;
+        int                  m0x180;
+        int                  m0x184;    // bools?
+        int                  m0x188;    // -1
+        int                  m0x18C;    // -1
+        int                  m0x190;
+        int                  m0x194;
+        int                  m0x198;    // 1
+        int                  m0x19C;    // 2
+        gstd::string         mLink1;    // +0x1A0 http://127.0.0.1:8080/
+        gstd::string         mLink2;    // +0x1A4  http://127.0.0.1:8085/
+        gstd::string         mLink3;    // +0x1A8  http://pocket-dev.realms.minecraft.net/
+        gstd::string         mLink4;    // +0x1AC  http://payments-dev.realms.minecraft.net/
+        int                  m0x1B0;    // 3
+        int                  m0x1B4;
+        int                  m0x1B8;
+        int                  m0x1BC;
+        int                  m0x1C0;
+        int                  m0x1C4;
+        int                  m0x1C8;
+        int                  m0x1CC;
+        int                  m0x1D0;
+        int                  m0x1D4;
+        int                  m0x1D8;
+        int                  m0x1DC;
+        int                  m0x1E0;
+
+    public:
+        int m0x1E4;
+
+    private:
+        int m0x1E8;
+        int m0x1EC;
+        int m0x1F0;
         // ...
     };
 }    // namespace MC3DSPluginFramework

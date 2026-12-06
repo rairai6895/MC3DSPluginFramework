@@ -34,13 +34,17 @@ namespace MC3DSPluginFramework
             mUnk8 = p5;
             mUnk9 = p7;
 
-            if (Util::stringContains(serializableName, '_'))
-                LOG("This character is used to separate skin pack and skin name", !Util::stringContains(serializableName, '_'), 0);
+            ASSERT(!Util::stringContains(serializableName, '_'), "This character is used to separate skin pack and skin name");
         }
 
         void setSkinPack(SkinPack *skinPack)
         {
             reinterpret_cast<void (*)(Skin *, SkinPack *)>(0x580044)(this, skinPack);
+        }
+
+        bool FUN_0071dbbc() const
+        {
+            return mUnk8 == 0;
         }
 
         SkinPack    *mSkinPack;    // +0x0
@@ -53,12 +57,12 @@ namespace MC3DSPluginFramework
 
         // ↓ ResourceLocation ?
 
-        char            *mPath;    // +0x1C
-        int              mPathHash;    // +0x20
-        u8               mLoaderId;    // +0x24
-        ResourceLoader  *mResourceLoader;    // +0x28
-        u8               mUnk7;    // +0x2C
-        gstd::padding<3> pad1;    // +0x2D
+        char           *mPath;    // +0x1C
+        int             mPathHash;    // +0x20
+        u8              mLoaderId;    // +0x24
+        ResourceLoader *mResourceLoader;    // +0x28
+        u8              mUnk7;    // +0x2C
+        unknown_t<3>    pad1;    // +0x2D
 
         bool  mUnk8;    // +0x30
         float mUnk9;    // +0x34

@@ -40,23 +40,16 @@ namespace MC3DSPluginFramework
     // FUN_0x206E10
     LevelChunk *ChunkRefCount::grab()
     {
-        if (!(gstd::this_thread::get_id() == gMainThread))
-            LOG("This code should only be executed on the main thread", gstd::this_thread::get_id() == gMainThread, 0);
-
+        ASSERT_MAIN_THREAD;
         ++mRefCount;
-
         return mLevelChunk.get();
     }
 
     // FUN_0x206EE4
     int ChunkRefCount::release()
     {
-        if (!(gstd::this_thread::get_id() == gMainThread))
-            LOG("This code should only be executed on the main thread", gstd::this_thread::get_id() == gMainThread, 0);
-
-        if (!(mRefCount > 0))
-            LOG("Releasing an already released chunk", mRefCount > 0, 0);
-
+        ASSERT_MAIN_THREAD;
+        ASSERT(mRefCount > 0, "Releasing an already released chunk");
         return --mRefCount;
     }
 

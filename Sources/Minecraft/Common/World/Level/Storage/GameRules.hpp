@@ -3,6 +3,7 @@
 #include "Minecraft/Common/Client/Gui/Screens/SystemMessagesScreen.hpp"
 #include "Minecraft/Common/Logger.hpp"
 #include "Minecraft/gstd/gstd.hpp"
+#include "Minecraft/gstd/gstd_multimap.hpp"
 
 namespace MC3DSPluginFramework
 {
@@ -62,27 +63,21 @@ namespace MC3DSPluginFramework
         // FUN_0x6511E8
         void setBool(bool b)
         {
-            if (!(mType == Type::Bool))
-                LOG("Type Should be bool", mType == Type::Bool, 0);
-
+            ASSERT(mType == Type::Bool, "Type Should be bool");
             mBool = b;
         }
 
         // FUN_0x651184
         void setInt(int i)
         {
-            if (!(mType == Type::Int))
-                LOG("Type Should be Int", mType == Type::Int, 0);
-
+            ASSERT(mType == Type::Int, "Type Should be Int");
             mInt = i;
         }
 
         // FUN_0x65124C
         void setFloat(float f)
         {
-            if (!(mType == Type::Float))
-                LOG("Type Should be Float", mType == Type::Float, 0);
-
+            ASSERT(mType == Type::Float, "Type Should be Float");
             mFloat = f;
         }
 
@@ -118,7 +113,7 @@ namespace MC3DSPluginFramework
         }
 
     private:
-        gstd::map<gstd::string, GameRule> mRules;
+        gstd::multimap<gstd::string, GameRule> mRules;
     };
 
 }    // namespace MC3DSPluginFramework

@@ -1,15 +1,19 @@
 #pragma once
 
+#include "Minecraft/Common/World/Inventory/FillingContainer.hpp"
 #include "Minecraft/Common/World/Level/BlockEntity/BlockEntity.hpp"
-#include "Minecraft/Common/World/Level/BlockEntity/ContainerBlockEntity.hpp"
 
 namespace MC3DSPluginFramework
 {
+    class BlockSource;
+
     // "C:\\Projects\\MC\\3DSPostLaunchPatch85\\handheld\\src\\common\\world\\level\\block\\entity\\ChestBlockEntity.cpp"
-    class ChestBlockEntity : public BlockEntity, public ContainerBlockEntity
+    class ChestBlockEntity : public BlockEntity, public FillingContainer
     {
         USE_GAME_ALLOCATOR
     public:
+        // FUN_0x30D9B8
+        // +0x0
         ~ChestBlockEntity() override;
 
         bool canPairWith(const ChestBlockEntity *other, const BlockPos &pos)
@@ -37,35 +41,46 @@ namespace MC3DSPluginFramework
             reinterpret_cast<void (*)(ChestBlockEntity *, ChestBlockEntity *, u32)>(0x30D1F4)(this, other, unknown);
         }
 
-        // single chest = 26
-        // double chest = 53
+        // FUN_0x6DC544
         ItemInstance &getItem(int index)
         {
-            return reinterpret_cast<ItemInstance &(*)(ChestBlockEntity *, int)>(0x6DC544)(this, index);
+            ChestBlockEntity *low = this;
+            ChestBlockEntity *high;
+            if ((mPairLead & 1) == 0)
+            {
+                high = this;
+                low  = mLargeChestPaired;
+            }
+            else
+            {
+                high = mLargeChestPaired;
+            }
+
+            if (26 < index)
+                return high->mItems[index - 27];
+
+            ASSERT(low, "You should access a valid chest");
+            return low->mItems[index];
         }
 
     private:
         // 0x9B25A4
+        // 0x9B2658
 
-        gstd::vector<ItemInstance> mUnk16;
-        u32                        mUnk17;
-        u32                        mUnk18;
-        u32                        mUnk19;
-        u32                        mUnk20;
-        float                      mAnimSpeed;    // 1
-        bool                       mIsEnderChest;    // テクスチャ
-        u8                         mUnk21;
-        float                      mUnk22;    // 0.5
-        float                      mAnimFrame1;
-        float                      mAnimFrame2;
-        bool                       mOpened;
-        u32                        mUnk23;    // 開いてる時間
-        u32                        mPairLead;    // bit
-        u32                        mUnk24;    // 0
-        u32                        mUnk25;    // 0
-        BlockEntity               *mLargeChestPaired;
-        BlockPos                   mPairPos;
-        u32                        mUnk26;
-        gstd::map<u32, u32>        mUnk27;
+        float               mAnimSpeed;    // +0xC4 1
+        bool                mIsEnderChest;    // +0xC8 テクスチャ
+        char                m0xC9;    // +0xC9
+        float               m0xCC;    // 0.5
+        float               mAnimFrame1;    // +0xD0
+        float               mAnimFrame2;    // +0xD4
+        bool                mOpened;    // +0xD8
+        int                 m0xDC;    // +0xDC 開いてる時間
+        u8                  mPairLead;    // +0xE0 bit
+        int                 m0xE4;    // +0xE4
+        int                 m0xE8;    // +0xE8
+        ChestBlockEntity   *mLargeChestPaired;    // +0xEC
+        BlockPos            mPairPos;    // +0xF0
+        char                m0xFC;    // +0xFC
+        gstd::map<u32, u32> m0x100;    // +0x100
     };
 }    // namespace MC3DSPluginFramework

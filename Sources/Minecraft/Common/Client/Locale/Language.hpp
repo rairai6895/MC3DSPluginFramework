@@ -73,6 +73,22 @@ namespace MC3DSPluginFramework
     public:
         static inline Language *&Current = *(Language **)0xA32560;
 
+        // FUN_0x55FC04
+        static bool hasInstance()
+        {
+            return Current;
+        }
+
+        static Language *getCurrent()
+        {
+            return Current;
+        }
+
+        gstd::string getSubTag()
+        {
+            return gstd::string(mLocale, 0, gstd::strcspn(mLocale.c_str(), "_"));
+        }
+
         gstd::string getLocale()
         {
             return mLocale;
@@ -89,7 +105,7 @@ namespace MC3DSPluginFramework
         LanguageTable *mTable;
     };
 
-    class Localization
+    class I18n
     {
     public:
         // 石だけ特殊

@@ -49,6 +49,13 @@ namespace MC3DSPluginFramework
             return *this;
         }
 
+        bool operator<(const ResourceLocation &rhs) const
+        {
+            if (mPathHash != rhs.mPathHash)
+                return mPathHash < rhs.mPathHash;
+            return mLoaderId < rhs.mLoaderId;
+        }
+
         void FUN_006e2de0(const char *texturePath)
         {
             reinterpret_cast<void (*)(ResourceLocation *, const char *)>(0x6E2DE0)(this, texturePath);

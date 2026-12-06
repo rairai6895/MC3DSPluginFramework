@@ -2,7 +2,7 @@
 #include "Asterium/AstHook/AstHook.hpp"
 #include "Item.hpp"
 #include "Minecraft/Common/World/Level/Block/Block.hpp"
-#include <types.h>
+#include <sstream>
 
 namespace MC3DSPluginFramework
 {
@@ -131,16 +131,16 @@ namespace MC3DSPluginFramework
     // FUN_0x1D2C3C
     ItemInstance &ItemInstance::operator=(const ItemInstance &other)
     {
-        this->mCount     = other.mCount;
-        this->mDataValue = other.mDataValue;
-        this->mUnk1      = other.mUnk1;
-        this->mNbt       = other.mNbt ? other.mNbt->_copy() : nullptr;
-        this->mItem      = other.mItem;
-        this->mBlock     = other.mBlock;
-        this->mCategory  = other.mCategory;
-        this->mNumber    = other.mNumber;
-        this->mUnk2      = other.mUnk2;
-        this->mUnk3      = other.mUnk3;
+        this->mCount      = other.mCount;
+        this->mDataValue  = other.mDataValue;
+        this->mUnk1       = other.mUnk1;
+        this->mNbt        = other.mNbt ? other.mNbt->_copy() : nullptr;
+        this->mItem       = other.mItem;
+        this->mBlock      = other.mBlock;
+        this->mCategory   = other.mCategory;
+        this->mNumber     = other.mNumber;
+        this->mUnk2       = other.mUnk2;
+        this->mCanDestroy = other.mCanDestroy;
 
         return *this;
     }
@@ -157,12 +157,17 @@ namespace MC3DSPluginFramework
         return *this;
     }
 
+    void ItemInstance::load(const CompoundTag &tag)
+    {
+        reinterpret_cast<void (*)(ItemInstance *, const CompoundTag &)>(0x1D1B30)(this, tag);
+    }
+
     bool ItemInstance::isType(const Item *type) const
     {
         return mItem->isType(type);
     }
 
-    u16 ItemInstance::getAuxValue()
+    u16 ItemInstance::getAuxValue() const
     {
         return mDataValue;
     }
@@ -193,7 +198,7 @@ namespace MC3DSPluginFramework
 
         if (!(inCount <= getMaxStackSize()))
         {
-            LOG("itemStack too big!", inCount <= getMaxStackSize(), 0);
+            ASSERT(inCount <= getMaxStackSize(), "itemStack too big!");
             inCount = getMaxStackSize();
         }
 
@@ -217,7 +222,7 @@ namespace MC3DSPluginFramework
     {
         if (!(inCount <= getMaxStackSize()))
         {
-            LOG("itemStack too big!", inCount <= getMaxStackSize(), 0);
+            ASSERT(inCount <= getMaxStackSize(), "itemStack too big!");
             inCount = getMaxStackSize();
         }
 
@@ -242,7 +247,36 @@ namespace MC3DSPluginFramework
     // FUN_0x6B2954
     bool ItemInstance::isNull() const
     {
-        return mUnk1 || mCount == 0 && mDataValue == 0 && !mItem && !mBlock && !mNbt && mUnk2.empty() && mUnk3.empty();
+        return mUnk1 || mCount == 0 && mDataValue == 0 && !mItem && !mBlock && !mNbt && mUnk2.empty() && mCanDestroy.empty();
+    }
+
+    // FUN_0x6B18A8
+    short ItemInstance::getMaxDamage() const
+    {
+        return mItem ? mItem->getMaxDamage() : 0;
+    }
+
+    // FUN_0x6B3258
+    bool ItemInstance::isDamaged() const
+    {
+        return mItem ? (mItem->getMaxDamage() > 0 && getAuxValue() > 0) : false;
+    }
+
+    // FUN_0x6B2B2C
+    bool ItemInstance::hasGlint() const
+    {
+        return mItem ? mItem->hasGlint(*this) : false;
+    }
+
+    int ItemInstance::getShape() const
+    {
+        return mBlock ? reinterpret_cast<Block **>(0xAC2AC4)[mBlock->getId()]->getShape() : mItem->getBlockShape();
+    }
+
+    // FUN_0x6B29F8
+    void *ItemInstance::getIcon(float animFrame, int p2) const
+    {
+        return mItem ? mItem->getIcon(animFrame, p2) : nullptr;
     }
 
     // FUN_0x6B15A0
@@ -277,9 +311,49 @@ namespace MC3DSPluginFramework
         mBlock     = nullptr;
         mNbt.reset();
         mUnk2.clear();
-        mUnk3.clear();
+        mCanDestroy.clear();
 
         return *this;
+    }
+
+    // FUN_0x6B1590
+    bool ItemInstance::hasNbt() const
+    {
+        return (bool)mNbt;
+    }
+
+    // FUN_0x1D0980
+    void ItemInstance::setNbt(gstd::unique_ptr<CompoundTag> set)
+    {
+        mNbt = std::move(set);
+    }
+
+    // FUN_0x62F1BC
+    void ItemInstance::setMapNameIndexTag(int set)
+    {
+        if (!hasNbt())
+        {
+            setNbt(gstd::make_unique<CompoundTag>());
+        }
+        mNbt->putInt(Tag::map_name_index, set);
+    }
+
+    // FUN_0x62F3F4
+    UniqueID ItemInstance::getMapUUID()
+    {
+        UniqueID res;
+
+        if (hasNbt() && mNbt->contains(Tag::map_uuid))
+        {
+            gstd::string id = mNbt->getString(Tag::map_uuid);
+
+            // FUN_0x7EA7E8
+            std::istringstream iss(id);
+            if (!(iss >> res.raw))
+                res.raw = -1;
+        }
+
+        return res;
     }
 
     int ItemInstance::getBaseRepairCost() const
@@ -357,7 +431,7 @@ namespace MC3DSPluginFramework
 
     gstd::string ItemInstance::getRawName() const
     {
-        return mItem->getName();
+        return mItem->buildDescriptionName();
     }
 
     bool ItemInstance::isNamed() const
@@ -394,6 +468,36 @@ namespace MC3DSPluginFramework
         auto copyDisplayTag = displayTag->_copy();
         copyDisplayTag->putString(Tag::Name, name);
         mNbt->putCompound(Tag::display, std::move(copyDisplayTag));
+    }
+
+    void ItemInstance::hurtAndBreak(short damage, Entity *e)
+    {
+        reinterpret_cast<void (*)(ItemInstance *, short, Entity *)>(0x1D09C0)(this, damage, e);
+    }
+
+    // FUN_0x1D21D4
+    void ItemInstance::mineBlock(BlockID id, int x, int y, int z, Entity *e)
+    {
+        if (mItem)
+            mItem->mineBlock(*this, id, x, y, z, e);
+    }
+
+    // FUN_0x6B1508
+    bool ItemInstance::canDestroy(const Block &block)
+    {
+        return std::find(mCanDestroy.begin(), mCanDestroy.end(), &block) != mCanDestroy.end();
+    }
+
+    // FUN_0x6B2050
+    bool ItemInstance::canDestroySpecial(const Block &block)
+    {
+        return mItem ? mItem->canDestroySpecial(block) : false;
+    }
+
+    void ItemInstance::FUN_001d0de0(Level *level, LocalPlayer *player, int p3, int p4)
+    {
+        if (mItem)
+            mItem->vFunc0xD8(*this, level, player, p3, p4);
     }
 
 }    // namespace MC3DSPluginFramework

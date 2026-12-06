@@ -5,10 +5,10 @@ namespace MC3DSPluginFramework
     // FUN_0x21A94C
     GeometryGroup::GeometryGroup(ResourcePackManager *resourcePackManager) :
         mResourcePackManager(resourcePackManager),
-        mUnk2(0),
-        mUnk3(0),
-        mUnk4(0),
-        mUnk5(0)
+        m0x24(0),
+        m0x28(0),
+        m0x2C(0),
+        m0x30(0)
     {
     }
 

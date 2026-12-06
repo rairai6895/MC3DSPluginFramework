@@ -2,6 +2,8 @@
 #include "ClientInstance.hpp"
 #include "Minecraft/Common/Client/Gui/Screens/ScreenChooser.hpp"
 #include "Minecraft/Common/Client/Gui/Screens/ScreenStack.hpp"
+#include "Minecraft/Common/Client/Player/LocalPlayer.hpp"
+#include "Minecraft/Common/Client/Social/Multiplayer.hpp"
 #include "Minecraft/Common/Client/Sound/SoundEngine.hpp"
 #include "Minecraft/Common/World/Level/Level.hpp"
 
@@ -44,7 +46,7 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x25118C
-    LocalPlayer *MinecraftGame::getPlayer()
+    LocalPlayer *MinecraftGame::getPrimaryLocalPlayer()
     {
         return getClientInstance().getLocalPlayer();
     }
@@ -52,64 +54,50 @@ namespace MC3DSPluginFramework
     // FUN_0x6C1400
     SkinRepository &MinecraftGame::getSkinRepository() const
     {
-        if (!mSkinRepository)
-            LOG("The skin repository has not be created yet.", mSkinRepository != nullptr, 0);
-
+        ASSERT(mSkinRepository != nullptr, "The skin repository has not be created yet.");
         return *mSkinRepository;
     }
 
     // FUN_0x6C16B4
     ResourcePackRepository &MinecraftGame::getResourcePackRepository() const
     {
-        if (!mResourcePackRepository)
-            LOG("The resource pack repository has not be created yet.", mResourcePackRepository != nullptr, 0);
-
+        ASSERT(mResourcePackRepository != nullptr, "The resource pack repository has not be created yet.");
         return *mResourcePackRepository;
     }
 
     // FUN_0x6C15EC
     ResourcePackManager &MinecraftGame::getResourcePackManager() const
     {
-        if (!mResourcePackManager)
-            LOG("The resource pack manager has not be created yet.", mResourcePackManager != nullptr, 0);
-
+        ASSERT(mResourcePackManager != nullptr, "The resource pack manager has not be created yet.");
         return *mResourcePackManager;
     }
 
     // FUN_0x6C1330
     GeometryGroup &MinecraftGame::getGeometryGroup() const
     {
-        if (!mGeometryGroup)
-            LOG("The model repository has not be created yet.", mGeometryGroup != nullptr, 0);
-
+        ASSERT(mGeometryGroup != nullptr, "The model repository has not be created yet.");
         return *mGeometryGroup;
     }
 
     // FUN_0x6C14CC
     SkinGeometryGroup &MinecraftGame::getSkinGeometryGroup() const
     {
-        if (!mSkinGeometryGroup)
-            LOG("The skin model repository has not be created yet.", mSkinGeometryGroup != nullptr, 0);
-
+        ASSERT(mSkinGeometryGroup != nullptr, "The skin model repository has not be created yet.");
         return *mSkinGeometryGroup;
     }
 
     // FUN_0x6C1220
     UserManager &MinecraftGame::getUserManager() const
     {
-        if (!mUserManager)
-            LOG("UserManager must have been created here.", mUserManager != nullptr, 0);
-
+        ASSERT(mUserManager != nullptr, "UserManager must have been created here.");
         return *mUserManager;
     }
 
     // FUN_0x6C1178
-    void *MinecraftGame::getMultiPlayer() const
+    Social::Multiplayer &MinecraftGame::getMultiPlayer() const
     {
-        if (!mMultiplayer)
-            LOG("Multiplayer must have been created here.", mMultiplayer != nullptr, 0);
-
-        return mMultiplayer.get();
+        ASSERT(mMultiplayer != nullptr, "Multiplayer must have been created here.");
+        return *mMultiplayer;
     }
 
     ScreenChooser &MinecraftGame::getScreenChooser() const
@@ -121,6 +109,12 @@ namespace MC3DSPluginFramework
     Screen &MinecraftGame::getScreen() const
     {
         return mScreenStack->getScreen();
+    }
+
+    // FUN_0x6AB384
+    BoxedPtr::Shared<Screen> MinecraftGame::getScreenByName(const gstd::string &name) const
+    {
+        return mScreenStack->getScreenByName(name);
     }
 
     Font &MinecraftGame::getDefaultFont() const
@@ -172,9 +166,9 @@ namespace MC3DSPluginFramework
     }
 
     // FUN_0x225EAC
-    Gui &MinecraftGame::getGui() const
+    GuiData &MinecraftGame::getGuiData() const
     {
-        return *mGui;
+        return *mGuiData;
     }
 
     // virtual
@@ -182,6 +176,38 @@ namespace MC3DSPluginFramework
     Minecraft &MinecraftGame::getServerData() const
     {
         return getClientInstance().getServerData();
+    }
+
+    // FUN_0x1A8BB8
+    void MinecraftGame::onGameEventNotification(int p1)
+    {
+        mScreenStack->onGameEventNotification(p1);
+    }
+
+    bool MinecraftGame::isShowingMenu() const
+    {
+        return getScreenStack().getScreen().isShowingMenu();
+    }
+
+    // FUN_0x6AB228
+    bool MinecraftGame::isGamePlayActive() const
+    {
+        return getScreenStack().isGamePlayActive();
+    }
+
+    SystemMessages &MinecraftGame::getSystemMessages()
+    {
+        return mSystemMessages;
+    }
+
+    // FUN_0x22AFBC
+    bool MinecraftGame::onClientCreatedLevel(gstd::unique_ptr<Level> level, gstd::unique_ptr<LocalPlayer> player)
+    {
+        level->addPlayer(std::move(player));
+        getServerData().onClientCreatedLevel(std::move(level));
+        mMultiplayer->onEnterLevel(getServerData().getLevel());
+
+        return true;
     }
 
 }    // namespace MC3DSPluginFramework

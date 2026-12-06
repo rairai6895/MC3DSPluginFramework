@@ -15,6 +15,19 @@ namespace MC3DSPluginFramework
         void            pickBlockCreative(HitResult &hitResult, bool saveBlockEntityNbt);
         void            addItemCreative(const ItemInstance &item);
         ClientInstance &getClient();
+        float           getExperience();
+
+    public:
+        void openContainer(const BlockPos &pos) override;
+        void openInventory() override;
+        void pushMessage(gstd::string str, const gstd::vector<const char *> *params) override;
+
+        // FUN_0x6A68F0
+        // +0x548
+        bool isLocalPlayer() const override
+        {
+            return false;
+        }
 
     private:
         // 0x99C31C
@@ -30,6 +43,7 @@ namespace MC3DSPluginFramework
         float m0x19C0;
         float m0x19C4;
 
+    public:
         ClientInstance *mClientInstance;    // +0x19C8
     };
 }    // namespace MC3DSPluginFramework

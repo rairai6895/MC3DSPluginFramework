@@ -3,6 +3,12 @@
 
 namespace MC3DSPluginFramework
 {
+    // FUN_0x10C7AC
+    MaterialPtr::MaterialPtr() :
+        mRenderMaterialGroup()
+    {
+    }
+
     // FUN_0x4F149C
     MaterialPtr::MaterialPtr(RenderMaterialGroup *renderMaterialGroup, gstd::string name) :
         mRenderMaterialGroup(renderMaterialGroup),

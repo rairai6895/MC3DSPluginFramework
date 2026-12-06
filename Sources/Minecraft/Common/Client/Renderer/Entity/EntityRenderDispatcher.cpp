@@ -23,8 +23,7 @@ namespace MC3DSPluginFramework
     // FUN_0x444CB0
     void *EntityRenderDispatcher::getRenderer(int rendererId) const
     {
-        if (!(rendererId >= 0 && rendererId < _ER_RENDERERS_COUNT))
-            LOG("Invalid mRenderer requested", rendererId >= 0 && rendererId < _ER_RENDERERS_COUNT, 0);
+        ASSERT(rendererId >= 0 && rendererId < _ER_RENDERERS_COUNT, "Invalid mRenderer requested");
 
         return mRenderer[rendererId];
     }
@@ -37,6 +36,11 @@ namespace MC3DSPluginFramework
     ClientInstance &EntityRenderDispatcher::getClientInstance() const
     {
         return *mClientInstance;
+    }
+
+    Font *EntityRenderDispatcher::getFont() const
+    {
+        return mFont;
     }
 
 }    // namespace MC3DSPluginFramework

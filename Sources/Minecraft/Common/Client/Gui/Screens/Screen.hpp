@@ -8,6 +8,7 @@
 #include "Minecraft/Common/Client/Gui/Screens/BaseScreen.hpp"
 #include "Minecraft/Common/Logger.hpp"
 #include "Minecraft/Common/Util/Util.hpp"
+#include "Minecraft/gstd/gstd_multimap.hpp"
 #include "Minecraft/src-deps/3DS/TouchPad.hpp"
 
 namespace MC3DSPluginFramework
@@ -16,143 +17,37 @@ namespace MC3DSPluginFramework
     class Font;
     class Button;
 
-    class Screen : public BaseScreen, public GuiComponent, public Screen_UnknownClass2
+    class Screen : public BaseScreen, public GuiComponent, public ButtonHandler
     {
     public:
-        Screen(MinecraftGame *minecraftGame, ClientInstance *clientInstance) :
-            BaseScreen(minecraftGame), mClient(*clientInstance)
-        {
-            reinterpret_cast<Screen *(*)(Screen *, MinecraftGame *, ClientInstance *)>(0x621078)(this, minecraftGame, clientInstance);
-        }
-
-    public:
+        Screen(MinecraftGame *minecraftGame, ClientInstance *clientInstance);
         ~Screen() override = default;
 
-        // +0x8
-        void _init(int width, int height) override
-        {
-            reinterpret_cast<void (*)(Screen *, int, int)>(0x620D24)(this, width, height);
-        }
-
-        void setSize(int width, int height) override;
-
-        // +0x18
-        void Unknown5() override
-        {
-            return;
-        }
-
-        // +0x1C
-        void Unknown6() override
-        {
-            return;
-        }
-
-        // FUN_0x61F198
-        // +0x20
-        void Unknown7() override
-        {
-            for (auto &u : mUnk2)
-                u->stopDragging();
-        }
-
-        // +0x24
-        void Unknown8() override
-        {
-            return;
-        }
-
-        // +0x38
-        void Unknown13() override
-        {
-            return;
-        }
-
-        // +0x3C
-        void Unknown14() override
-        {
-            reinterpret_cast<void (*)(Screen *)>(0x620CC8)(this);
-        }
-
-        void Unknown15() override;
-
-        // +0x4C
-        void Unknown19(void *unknown) override
-        {
-            reinterpret_cast<void (*)(Screen *, void *)>(0x620DDC)(this, unknown);
-        }
-
-        // +0x58
-        void Unknown22() override
-        {
-            return;
-        }
-
-        // +0x5C
-        void Unknown23() override
-        {
-            return;
-        }
-
-        // FUN_0x61FD10
-        // +0x60
-        void Unknown24(int p1) override
-        {
-            Unknown81(p1);
-        }
-
-        // FUN_0x620510
-        // +0x64
-        void Unknown25(int p1, int p2) override
-        {
-            Unknown82(p1, p2);
-        }
-
-        bool Unknown27(void *p1) override;
-        void setTouch(bool set) override;
-        void Unknown29(int p1, int p2, float x, float y) override;
-        bool onBack(int p1) override;
-
-        // FUN_0x61F2F4
-        // +0x7C
-        void Unknown31(int p1, int p2) override
-        {
-            Unknown83(p1, p2);
-        }
-
-        // FUN_0x620520
-        // +0x80
-        void Unknown32(int p1) override
-        {
-            Unknown84(p1);
-        }
-
-        // +0x88
-        void Unknown34() override
-        {
-            return;
-        }
-
-        // FUN_0x620A14
-        // +0x94
-        void Unknown37(int p1) override
-        {
-            Unknown88(p1);
-        }
-
-        // +0x9C
-        void Unknown39() override
-        {
-            return;
-        }
-
-        // +0xA0
-        bool Unknown40() override
-        {
-            return reinterpret_cast<bool (*)(Screen *)>(0x729664)(this);
-        }
-
-        bool         disableCstick() override;
+        void         _init(int width, int height) override;
+        void         setSize(int width, int height) override;
+        void         onInternetUpdate() override;
+        void         onFocusGained() override;
+        void         onFocusLost() override;
+        void         terminate() override;
+        void         tick() override;
+        void         tick(int nTick, int maxTick) override;
+        void         updateEvents() override;
+        void         render(ScreenContext &ctx) override;
+        void         handleInputModeChanged() override;
+        void         handleHoloInputModeChanged() override;
+        void         handleKeyPress(int p1, int) override;
+        void         handleKeyRelease(int p1, int) override;
+        bool         handlePointerLocation(void *p1) override;
+        void         handlePointerPressed(bool isPressed) override;
+        void         handleDirection(int p1, int p2, float x, float y) override;
+        bool         handleBackEvent(int p1) override;
+        void         handleTextChar(const gstd::string &p1, bool p2, int) override;
+        void         handleCaretLocation(int, int) override;
+        void         handleLicenseChanged() override;
+        void         handleGazeGestureInput(short p1, float p2, float p3, float p4, FocusImpact p5) override;
+        void         handleCommandEvent() override;
+        bool         renderGameBehind() override;
+        bool         absorbsInput() override;
         bool         closeOnPlayerHurt() override;
         int          getWidth() override;
         int          getHeight() override;
@@ -161,77 +56,59 @@ namespace MC3DSPluginFramework
         virtual void render(int touchX, int touchY, int useScreen, float tick);
         virtual void setupComponents();
         virtual void setupPositions();
-        virtual void touchEventUpdate();
-
-        // +0x120
-        virtual void Unknown72()
-        {
-            reinterpret_cast<void (*)(Screen *)>(0x620B94)(this);
-        }
-
-        virtual void renderBackgroundOrOverlay(int useScreen);
-        virtual Mesh buildDirtBackground(int useScreen);
+        virtual void checkForPointerEvent();
+        virtual void controllerEvent();
         virtual void renderBackground(int useScreen);
-        virtual void renderDirtBackground(int useScreen, const Mesh &mesh);
-        virtual void Unknown77() = delete;    // +0x134
-        virtual void Unknown78();
-        virtual bool Unknown79();
-        virtual void Unknown80() = delete;    // +0x140
-        virtual void Unknown81(int p1);
-
-        // ボタン入力
-        // +0x148
-        virtual void Unknown82(int p1, int p2)
-        {
-            reinterpret_cast<void (*)(Screen *, int, int)>(0x61FFD4)(this, p1, p2);
-        }
-
-        virtual void Unknown83(int x, int y);
-        virtual void Unknown84(int p1);
-        virtual void setTouchPosition(int touchX, int touchY);
-        virtual void Unknown86(int p1, float x, float y);
-        virtual bool Unknown87();
-        virtual void Unknown88(int p1);
-        virtual void buttonPressed(BaseButton &button);
+        virtual Mesh buildDirtBackground(int useScreen);
+        virtual void renderDirtBackground(int useScreen);
+        virtual void renderBackground(int useScreen, const Mesh &mesh);
+        virtual void renderMenuBackground() = delete;    // +0x134
+        virtual void confirmResult();
+        virtual bool supppressedBySubWindow();
+        virtual void onTextBoxUpdated() = delete;    // +0x140
+        virtual void handleKeyPress(int p1);
+        virtual void handleKeyRelease(int p1);
+        virtual void handleTextChar(const gstd::string &p1, bool);
+        virtual void handleCaretLocation(int);
+        virtual void handlePointerLocation(int touchX, int touchY);
+        virtual void handleDirection(int p1, float x, float y);
+        virtual bool handleScrollWheel();
+        virtual void handleGazeGestureInput(short p1, float p2, float p3, float p4);
+        virtual void _buttonClicked(BaseButton &button);
         virtual void renderComponents(int touchX, int touchY, int useScreen, float tick);
         virtual void Unknown91(int touchX, int touchY, int useScreen, float tick);
-        virtual void touchEvent(int touchX, int touchY, bool touch);
+        virtual void _handlePointerAction(int touchX, int touchY, bool touch);
         virtual void updateComponentSelections();
         virtual void handleButtonDown(BoxedPtr::Shared<GuiButton> button, int touchX, int touchY);
         virtual void handleButtonRelease(BoxedPtr::Shared<GuiButton> button, int touchX, int touchY);
-        virtual bool Unknown96();
-        virtual void onTouchDown(int touchX, int touchY);
-
-        // +0x188
-        virtual void onTouchRelease(int touchX, int touchY)
-        {
-            reinterpret_cast<void (*)(Screen *, int, int)>(0x61F6F8)(this, touchX, touchY);
-        }
+        virtual bool _guiElementClicked();
+        virtual void _pointerPressed(int touchX, int touchY);
+        virtual void _pointerReleased(int touchX, int touchY);
 
         // 仮
         enum class InputDevice {
             SlidePad = 1,
             CStick   = 3
         };
-        enum class StickKey {
+        enum class StickDirection {
             Top   = 1,
             Down  = 2,
             Left  = 3,
             Right = 4,
         };
 
-        virtual void onKeyPressed(InputDevice type, StickKey key);
-        virtual void onKeyRepeat(InputDevice type, StickKey key);
+        virtual void _controllerDirectionChanged(InputDevice type, StickDirection dir);
+        virtual void _controllerDirectionHeld(InputDevice type, StickDirection dir);
         virtual void onKeyNext();
         virtual void onKeyPrevious();
-
-        // +0x19C
-        virtual void renderButtonTips(bool unknown1, bool unknown2)
-        {
-            reinterpret_cast<void (*)(Screen *, bool, bool)>(0x61EE5C)(this, unknown1, unknown2);
-        }
+        virtual void renderButtonTips(bool unknown1, bool unknown2);
 
     public:
+        void _processControllerDirection(int p1)
+        {
+            reinterpret_cast<void (*)(Screen *, int)>(0x620BB4)(this, p1);
+        }
+
         void FUN_0061f300(int p1)
         {
             mTabButtonIndex = p1;
@@ -255,6 +132,6 @@ namespace MC3DSPluginFramework
         Font                                               *mFont;    // +0x64
         BoxedPtr::Shared<GuiButton>                         mDraggingButton;    // +0x68
         bool                                                mPrevTouch;    // +0x70
-        gstd::map<InputDevice, u32>                         mStickInputs;    // +0x74 Cスティックとスライドパッドの入力が入ってる
+        gstd::multimap<InputDevice, u32>                    mStickInputs;    // +0x74 Cスティックとスライドパッドの入力が入ってる
     };
 }    // namespace MC3DSPluginFramework

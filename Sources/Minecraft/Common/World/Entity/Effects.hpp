@@ -37,8 +37,8 @@ namespace MC3DSPluginFramework
 
         struct Data
         {
-            Attribute                             &mAttribute;
-            BoxedPtr::Shared<gstd::type_unknown<>> m0x4;
+            Attribute                    &mAttribute;
+            BoxedPtr::Shared<unknown_t<>> m0x4;
         };
 
         int getId() const
@@ -56,18 +56,18 @@ namespace MC3DSPluginFramework
         virtual void Unknown7(void);
 
     private:
-        int                                    mId;    // +0x4
-        bool                                   m0x8;
-        Color                                  mColor;    // +0xC
-        gstd::string                           mLocalizeKey;    // +0x1C potion.name
-        int                                    mIconId;    // +0x20
-        float                                  m0x24;
-        bool                                   m0x28;
-        gstd::string                           m0x2C;    // name
-        gstd::string                           m0x30;    // minecraft:effect.name
-        BoxedPtr::Shared<gstd::type_unknown<>> m0x34;
-        BoxedPtr::Shared<gstd::type_unknown<>> m0x3C;
-        gstd::vector<Data>                     m0x44;
-        gstd::vector<Data>                     m0x50;
+        int                           mId;    // +0x4
+        bool                          m0x8;
+        Color                         mColor;    // +0xC
+        gstd::string                  mLocalizeKey;    // +0x1C potion.name
+        int                           mIconId;    // +0x20
+        float                         m0x24;
+        bool                          m0x28;
+        gstd::string                  m0x2C;    // name
+        gstd::string                  m0x30;    // minecraft:effect.name
+        BoxedPtr::Shared<unknown_t<>> m0x34;
+        BoxedPtr::Shared<unknown_t<>> m0x3C;
+        gstd::vector<Data>            m0x44;
+        gstd::vector<Data>            m0x50;
     };
 }    // namespace MC3DSPluginFramework

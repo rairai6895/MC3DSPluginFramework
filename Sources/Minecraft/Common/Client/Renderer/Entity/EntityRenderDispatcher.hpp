@@ -24,6 +24,7 @@ namespace MC3DSPluginFramework
         void                          *getRenderer(int rendererId) const;
         MinecraftGame                 &getMinecraftGame() const;
         ClientInstance                &getClientInstance() const;
+        Font                          *getFont() const;
 
     private:
         static inline gstd::unique_ptr<EntityRenderDispatcher> &mInstance           = *(gstd::unique_ptr<EntityRenderDispatcher> *)0xA3226C;

@@ -8,9 +8,9 @@ namespace MC3DSPluginFramework
     class AABB
     {
     public:
-        Vec3<float> min;
-        Vec3<float> max;
-        bool        flag;
+        Vec3<float> min;    // +0x0
+        Vec3<float> max;    // +0xC
+        bool        flag;    // +0x18
 
     public:
         void _init(float minX, float minY, float minZ, float maxX, float maxY, float maxZ);

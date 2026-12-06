@@ -13,16 +13,16 @@ namespace MC3DSPluginFramework
         // FUN_0x6596B4
         Material(int type, int unknown1, float unknown2)
         {
-            mType = type;
-            mUnk1 = 0;
-            mUnk2 = 0;
-            mUnk3 = 1;
-            mUnk4 = 0;
-            mUnk5 = 0;
-            mUnk6 = unknown2;
-            mUnk7 = 1;
-            mUnk8 = 1;
-            mUnk9 = 0;
+            mType              = type;
+            mUnk1              = 0;
+            mUnk2              = 0;
+            mAlwaysDestroyable = true;
+            mUnk4              = 0;
+            mUnk5              = 0;
+            mUnk6              = unknown2;
+            mUnk7              = 1;
+            mUnk8              = 1;
+            mUnk9              = 0;
 
             u32 *p = (u32 *)0xB2E560;
 
@@ -59,15 +59,13 @@ namespace MC3DSPluginFramework
         // FUN_0x658DE8
         static Material *getMaterial(int i)
         {
-            if (!(mInitialized == true))
-                LOG("Attempt to get material before initializing", mInitialized == true, 0);
-
+            ASSERT(mInitialized == true, "Attempt to get material before initializing");
             return mMaterials[i].get();
         }
 
-        static void addMaterial(gstd::unique_ptr<Material> &&mat)
+        static void addMaterial(gstd::unique_ptr<Material> mat)
         {
-            reinterpret_cast<void (*)(gstd::unique_ptr<Material> &&)>(0x658B38)(std::move(mat));
+            reinterpret_cast<void (*)(gstd::unique_ptr<Material>)>(0x658B38)(std::move(mat));
         }
 
     private:
@@ -77,19 +75,19 @@ namespace MC3DSPluginFramework
         static inline Materials &mMaterials   = *(Materials *)0xB16C68;
 
     public:
-        int   mType;
-        u8    mUnk1;
-        u8    mUnk2;
-        u8    mUnk3;
-        u8    mUnk4;
-        u8    mUnk5;
-        float mUnk6;
-        u8    mUnk7;
-        u8    mUnk8;
-        u8    mUnk9;
-        u32   mUnk10;
-        u32   mUnk11;
-        u32   mUnk12;
-        u32   mUnk13;
+        int   mType;    // +0x0
+        u8    mUnk1;    // +0x4
+        u8    mUnk2;    // +0x5
+        bool  mAlwaysDestroyable;    // +0x6
+        u8    mUnk4;    // +0x7
+        u8    mUnk5;    // +0x8
+        float mUnk6;    // +0xC
+        u8    mUnk7;    // +0x10
+        u8    mUnk8;    // +0x11
+        u8    mUnk9;    // +0x12
+        u32   mUnk10;    // +0x14
+        u32   mUnk11;    // +0x18
+        u32   mUnk12;    // +0x1C
+        u32   mUnk13;    // +0x20
     };
 }    // namespace MC3DSPluginFramework

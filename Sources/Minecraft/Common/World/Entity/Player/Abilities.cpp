@@ -6,10 +6,7 @@ namespace MC3DSPluginFramework
     Ability &Abilities::getAbility(gstd::string ability)
     {
         auto it = mAbilities.find(ability);
-
-        if (!(it != mAbilities.end()))
-            LOG("Tried to get unregistered ability", it != mAbilities.end(), 0);
-
+        ASSERT(it != mAbilities.end(), "Tried to get unregistered ability");
         return it->second;
     }
 

@@ -1,10 +1,26 @@
 #include "Minecraft/Common/Client/Gui/Screens/Screen.hpp"
 #include "../../Game/MinecraftGame.hpp"
+#include "Minecraft/Common/Client/Game/ClientInstance.hpp"
 #include "Minecraft/Common/Client/Gui/Components/GuiElement.hpp"
+#include "Minecraft/Common/Client/Renderer/Renderer/ShaderColor.hpp"
 #include "Minecraft/src-deps/3DS/TouchPad.hpp"
 
 namespace MC3DSPluginFramework
 {
+    // FUN_0x621078
+    Screen::Screen(MinecraftGame *minecraftGame, ClientInstance *clientInstance) :
+        BaseScreen(minecraftGame), mClient(*clientInstance)
+    {
+        reinterpret_cast<Screen *(*)(Screen *, MinecraftGame *, ClientInstance *)>(0x621078)(this, minecraftGame, clientInstance);
+    }
+
+    // FUN_0x620D24
+    // +0x8
+    void Screen::_init(int width, int height)
+    {
+        reinterpret_cast<void (*)(Screen *, int, int)>(0x620D24)(this, width, height);
+    }
+
     // FUN_0x620F14
     // +0xC
     void Screen::setSize(int width, int height)
@@ -15,50 +31,170 @@ namespace MC3DSPluginFramework
         setupPositions();
     }
 
+    // FUN_0x61FA28
+    // +0x18
+    void Screen::onInternetUpdate()
+    {
+        return;
+    }
+
+    // FUN_0x61F27C
+    // +0x1C
+    void Screen::onFocusGained()
+    {
+        return;
+    }
+
+    // FUN_0x61F198
+    // +0x20
+    void Screen::onFocusLost()
+    {
+        for (auto &u : mUnk2)
+            u->released();
+    }
+
+    // FUN_0x621074
+    // +0x24
+    void Screen::terminate()
+    {
+        return;
+    }
+
+    // FUN_0x620D20
+    // +0x38
+    void Screen::tick()
+    {
+        return;
+    }
+
+    // FUN_0x620CC8
+    // +0x3C
+    void Screen::tick(int nTick, int maxTick)
+    {
+        reinterpret_cast<void (*)(Screen *, int, int)>(0x620CC8)(this, nTick, maxTick);
+    }
+
     // FUN_0x61F24C
     // +0x40
-    void Screen::Unknown15()
+    void Screen::updateEvents()
     {
-        touchEventUpdate();
-        Unknown72();
+        checkForPointerEvent();
+        controllerEvent();
+    }
+
+    // FUN_0x620DDC
+    // +0x4C
+    void Screen::render(ScreenContext &ctx)
+    {
+        reinterpret_cast<void (*)(Screen *, ScreenContext &)>(0x620DDC)(this, ctx);
+    }
+
+    // FUN_0x620A20
+    // +0x58
+    void Screen::handleInputModeChanged()
+    {
+        return;
+    }
+
+    // FUN_0x620B30
+    // +0x5C
+    void Screen::handleHoloInputModeChanged()
+    {
+        return;
+    }
+
+    // FUN_0x61FD10
+    // +0x60
+    void Screen::handleKeyPress(int p1, int)
+    {
+        handleKeyPress(p1);
+    }
+
+    // FUN_0x620510
+    // +0x64
+    void Screen::handleKeyRelease(int p1, int)
+    {
+        handleKeyPress(p1);
     }
 
     // FUN_0x620830
     // +0x6C
-    bool Screen::Unknown27(void *p1)
+    bool Screen::handlePointerLocation(void *p1)
     {
-        setTouchPosition(*(short *)((u32)p1 + 4), *(short *)((u32)p1 + 6));
+        handlePointerLocation(*(short *)((u32)p1 + 4), *(short *)((u32)p1 + 6));
         return true;
     }
 
     // FUN_0x62073C
     // +0x70
-    void Screen::setTouch(bool set)
+    void Screen::handlePointerPressed(bool isPressed)
     {
-        TouchPad::setTouch(set);
+        TouchPad::setTouch(isPressed);
     }
 
     // FUN_0x61F69C
     // +0x74
-    void Screen::Unknown29(int p1, int p2, float x, float y)
+    void Screen::handleDirection(int p1, int p2, float x, float y)
     {
-        Unknown86(p1, x, y);
+        handleDirection(p1, x, y);
     }
 
     // FUN_0x61F5C8
     // +0x78
-    bool Screen::onBack(int p1)
+    bool Screen::handleBackEvent(int p1)
     {
         for (auto &element : mUnk8)
-            if (element->onBack(mMinecraftGame, p1))
+            if (element->backPressed(mMinecraftGame, p1))
                 return true;
 
         return false;
     }
 
+    // FUN_0x61F2F4
+    // +0x7C
+    void Screen::handleTextChar(const gstd::string &p1, bool p2, int)
+    {
+        handleTextChar(p1, p2);
+    }
+
+    // FUN_0x620520
+    // +0x80
+    void Screen::handleCaretLocation(int p1, int)
+    {
+        handleCaretLocation(p1);
+    }
+
+    // FUN_0x620714
+    // +0x88
+    void Screen::handleLicenseChanged()
+    {
+        return;
+    }
+
+    // FUN_0x620A14
+    // +0x94
+    void Screen::handleGazeGestureInput(short p1, float p2, float p3, float p4, FocusImpact p5)
+    {
+        handleGazeGestureInput(p1, p2, p3, p4);
+    }
+
+    // FUN_0x61FD2C
+    // +0x9C
+    void Screen::handleCommandEvent()
+    {
+        return;
+    }
+
+    // FUN_0x729664
+    // +0xA0
+    bool Screen::renderGameBehind()
+    {
+        return reinterpret_cast<bool (*)(Screen *)>(0x729664)(this);
+    }
+
     // FUN_0x729640
     // +0xA4
-    bool Screen::disableCstick()
+    bool Screen::absorbsInput()
     {
         return 1;
     }
@@ -103,7 +239,7 @@ namespace MC3DSPluginFramework
     // +0x110
     void Screen::render(int touchX, int touchY, int useScreen, float tick)
     {
-        if (Unknown79())
+        if (supppressedBySubWindow())
         {
             Unknown91(touchX, touchY, useScreen, tick);
             return;
@@ -129,23 +265,31 @@ namespace MC3DSPluginFramework
 
     // FUN_0x62066C
     // +0x11C
-    void Screen::touchEventUpdate()
+    void Screen::checkForPointerEvent()
     {
         if (!mPrevTouch && TouchPad::isTouch())
-            touchEvent(TouchPad::getX(), TouchPad::getY(), true);
+            _handlePointerAction(TouchPad::getX(), TouchPad::getY(), true);
         else if (mPrevTouch && !TouchPad::isTouch())
-            touchEvent(TouchPad::getX(), TouchPad::getY(), false);
+            _handlePointerAction(TouchPad::getX(), TouchPad::getY(), false);
 
         mPrevTouch = TouchPad::isTouch();
     }
 
+    // FUN_0x620B94
+    // +0x120
+    void Screen::controllerEvent()
+    {
+        _processControllerDirection(1);
+        _processControllerDirection(2);
+    }
+
     // FUN_0x61FA2C
     // +0x124
-    void Screen::renderBackgroundOrOverlay(int useScreen)
+    void Screen::renderBackground(int useScreen)
     {
-        if (!Unknown40())
+        if (!renderGameBehind())
         {
-            renderBackground(useScreen);
+            renderDirtBackground(useScreen);
             return;
         }
 
@@ -163,39 +307,42 @@ namespace MC3DSPluginFramework
 
     // FUN_0x620744
     // +0x12C
-    void Screen::renderBackground(int useScreen)
+    void Screen::renderDirtBackground(int useScreen)
     {
-        renderDirtBackground(useScreen, buildDirtBackground(useScreen));
+        renderBackground(useScreen, buildDirtBackground(useScreen));
     }
 
+    // FUN_0x620794
     // +0x130
-    void Screen::renderDirtBackground(int useScreen, const Mesh &mesh)
+    void Screen::renderBackground(int useScreen, const Mesh &mesh)
     {
-        reinterpret_cast<void (*)(Screen *, int, const Mesh &)>(0x620794)(this, useScreen, mesh);
+        ShaderColor::currentShaderColor.setColor(Color::WHITE);
+        TexturePtr texture(mClient.getTextures(), ResourceLocation("textures/gui/background", 0));
+        mesh.render(Materials::ui_texture_and_color, texture, 0, 0);
     }
 
     // FUN_0x61F278
     // +0x138
-    void Screen::Unknown78()
+    void Screen::confirmResult()
     {
         return;
     }
 
     // FUN_0x620850
     // +0x13C
-    bool Screen::Unknown79()
+    bool Screen::supppressedBySubWindow()
     {
         if (mUnk8.empty())
         {
             for (auto &b : mButtons)
-                if (b->Unknown17())
+                if (b->suppressOtherGUI())
                     return true;
 
             return false;
         }
 
         for (auto &u : mUnk8)
-            if (u->Unknown17())
+            if (u->suppressOtherGUI())
                 break;
 
         return true;
@@ -203,30 +350,40 @@ namespace MC3DSPluginFramework
 
     // FUN_0x61FD0C
     // +0x144
-    void Screen::Unknown81(int p1)
+    void Screen::handleKeyPress(int p1)
     {
         return;
     }
 
+    // ボタン入力
+    // FUN_0x61FFD4
+    // +0x148
+    void Screen::handleKeyRelease(int p1)
+    {
+        reinterpret_cast<void (*)(Screen *, int)>(0x61FFD4)(this, p1);
+    }
+
     // FUN_0x61F284
     // +0x14C
-    void Screen::Unknown83(int x, int y)
+    void Screen::handleTextChar(const gstd::string &p1, bool p2)
     {
-        for (auto &u : mUnk8)
-            if (u->Unknown17())
-                u->Unknown13(mMinecraftGame, x, y);
+        for (auto &data : mUnk8)
+        {
+            if (data->suppressOtherGUI())
+                data->handleTextChar(mMinecraftGame, p1, p2);
+        }
     }
 
     // FUN_0x62051C
     // +0x150
-    void Screen::Unknown84(int p1)
+    void Screen::handleCaretLocation(int)
     {
         return;
     }
 
     // FUN_0x19C05C
     // +0x154
-    void Screen::setTouchPosition(int touchX, int touchY)
+    void Screen::handlePointerLocation(int touchX, int touchY)
     {
         TouchPad::setX(touchX);
         TouchPad::setY(touchY);
@@ -234,50 +391,50 @@ namespace MC3DSPluginFramework
 
     // FUN_0x61F62C
     // +0x158
-    void Screen::Unknown86(int p1 /*0:スライドパッド, 3:Cスティック*/, float x, float y)
+    void Screen::handleDirection(int directionId /*0:スライドパッド, 3:Cスティック*/, float x, float y)
     {
-        if (p1 == 2)
+        if (directionId == 2)
         {
-            Unknown87();
+            handleScrollWheel();
             return;
         }
 
         int stickId;
 
-        if (p1 < 2)
+        if (directionId < 2)
         {
             stickId = 1;
         }
         else
         {
-            if (p1 != 3)
+            if (directionId != 3)
                 return;
 
             stickId = 0;
         }
 
-        stickId += p1;
+        stickId += directionId;
         MenuGamePad::setX(stickId, x);
         MenuGamePad::setY(stickId, y);
     }
 
     // FUN_0x61FD1C
     // +0x15C
-    bool Screen::Unknown87()
+    bool Screen::handleScrollWheel()
     {
         return 0;
     }
 
     // FUN_0x620A10
     // +0x160
-    void Screen::Unknown88(int p1)
+    void Screen::handleGazeGestureInput(short p1, float p2, float p3, float p4)
     {
         return;
     }
 
     // FUN_0x61F280
     // +0x164
-    void Screen::buttonPressed(BaseButton &button)
+    void Screen::_buttonClicked(BaseButton &button)
     {
         return;
     }
@@ -311,15 +468,15 @@ namespace MC3DSPluginFramework
 
     // FUN_0x6205E8
     // +0x170
-    void Screen::touchEvent(int touchX, int touchY, bool touch)
+    void Screen::_handlePointerAction(int touchX, int touchY, bool touch)
     {
         int x = mWidth * touchX / 320;
         int y = mHeight * touchY / 240;
 
         if (touch)
-            onTouchDown(x, y - 1);
+            _pointerPressed(x, y - 1);
         else
-            onTouchRelease(x, y - 1);
+            _pointerReleased(x, y - 1);
     }
 
     // FUN_0x620A84
@@ -340,11 +497,11 @@ namespace MC3DSPluginFramework
         if (!button->isActive())
             return;
 
-        if (!button->isHovered(touchX, touchY))
+        if (!button->clicked(touchX, touchY))
             return;
 
-        button->onTouchDown(mMinecraftGame, touchX, touchY);
-        button->setDragging(true);
+        button->pointerPressed(mMinecraftGame, touchX, touchY);
+        button->setPressed(true);
         mDraggingButton = button;
     }
 
@@ -355,27 +512,27 @@ namespace MC3DSPluginFramework
         if (mDraggingButton != button)
             return;
 
-        if (!button->isHovered(touchX, touchY))
+        if (!button->clicked(touchX, touchY))
             return;
 
-        buttonPressed(*button);
+        _buttonClicked(*button);
     }
 
     // FUN_0x61FD24
     // +0x180
-    bool Screen::Unknown96()
+    bool Screen::_guiElementClicked()
     {
         return 0;
     }
 
     // FUN_0x61F34C
     // +0x184
-    void Screen::onTouchDown(int touchX, int touchY)
+    void Screen::_pointerPressed(int touchX, int touchY)
     {
-        if (!Unknown79())
+        if (!supppressedBySubWindow())
         {
             for (auto &u : mUnk8)
-                if (u->onTouchDown(mMinecraftGame, touchX, touchY))
+                if (u->pointerPressed(mMinecraftGame, touchX, touchY))
                     return;
 
             for (auto &b : mButtons)
@@ -384,25 +541,32 @@ namespace MC3DSPluginFramework
         else
         {
             for (auto &b : mButtons)
-                if (b->Unknown17())
-                    b->Unknown9(mMinecraftGame, touchX, touchY);
+                if (b->suppressOtherGUI())
+                    b->focusedMouseClicked(mMinecraftGame, touchX, touchY);
 
             for (auto &u : mUnk8)
-                if (u->Unknown17())
-                    u->Unknown9(mMinecraftGame, touchX, touchY);
+                if (u->suppressOtherGUI())
+                    u->focusedMouseClicked(mMinecraftGame, touchX, touchY);
         }
+    }
+
+    // FUN_0x61F6F8
+    // +0x188
+    void Screen::_pointerReleased(int touchX, int touchY)
+    {
+        reinterpret_cast<void (*)(Screen *, int, int)>(0x61F6F8)(this, touchX, touchY);
     }
 
     // FUN_0x620B34
     // +0x18C
-    void Screen::onKeyPressed(InputDevice type, StickKey key)
+    void Screen::_controllerDirectionChanged(InputDevice type, StickDirection dir)
     {
         if (type != InputDevice::SlidePad)
             return;
 
-        if (key == StickKey::Top)
+        if (dir == StickDirection::Top)
             onKeyPrevious();
-        else if (key == StickKey::Down)
+        else if (dir == StickDirection::Down)
             onKeyNext();
 
         updateComponentSelections();
@@ -410,9 +574,9 @@ namespace MC3DSPluginFramework
 
     // FUN_0x620A24
     // +0x190
-    void Screen::onKeyRepeat(InputDevice type, StickKey key)
+    void Screen::_controllerDirectionHeld(InputDevice type, StickDirection dir)
     {
-        Screen::onKeyPressed(type, key);    // 同じコードだからそのまま呼び出し
+        Screen::_controllerDirectionChanged(type, dir);    // 同じコードだからそのまま呼び出し
     }
 
     // FUN_0x620F28
@@ -445,6 +609,13 @@ namespace MC3DSPluginFramework
 
         if (mTabButtonIndex-- == 0)
             mTabButtonIndex = mTabButtons.size() - 1;
+    }
+
+    // FUN_0x61EE5C
+    // +0x19C
+    void Screen::renderButtonTips(bool unknown1, bool unknown2)
+    {
+        reinterpret_cast<void (*)(Screen *, bool, bool)>(0x61EE5C)(this, unknown1, unknown2);
     }
 
 }    // namespace MC3DSPluginFramework

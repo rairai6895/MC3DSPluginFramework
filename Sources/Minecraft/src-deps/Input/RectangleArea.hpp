@@ -11,7 +11,9 @@ namespace MC3DSPluginFramework
         RectangleArea();
         RectangleArea(float x0, float y0, float x1, float y1, bool checkForValidity);
 
+        bool isInside(float x, float y);
+
     private:
-        float x0, y0, x1, y1;
+        float x0, x1, y0, y1;
     };
 }    // namespace MC3DSPluginFramework

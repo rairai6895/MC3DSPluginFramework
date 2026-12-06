@@ -23,6 +23,8 @@ namespace MC3DSPluginFramework
 
     class LoopbackPacketSender;
     class ChunkSource;
+    class PlayerChunkSource;
+    class ItemEntity;
 
     class Player : public Mob
     {
@@ -37,6 +39,11 @@ namespace MC3DSPluginFramework
         u8 getPermissionsLevel() const
         {
             return mAbilities.getPermissionsLevel();
+        }
+
+        void take(ItemEntity *item, char count)
+        {
+            reinterpret_cast<void (*)(Player *, ItemEntity *, char)>(0x605BC8)(this, item, count);
         }
 
         Abilities &getAbilities()
@@ -59,6 +66,17 @@ namespace MC3DSPluginFramework
             return mFishingHookEntity;
         }
 
+        int               findMapSlotByUuid(s64 uuid);
+        NetworkIdentifier getClientId();
+        void              setSelectedItem(const ItemInstance &item);
+
+        float getDestroySpeed(const Block &block);
+        float getDestroyProgress(const Block &block);
+
+        bool          canInstantBuild();
+        bool          canDestroy(const Block &block);
+        ItemInstance &getSelectedItem();
+
     public:
         // FUN_0x600D28
         void vFunc0x4() override;
@@ -72,7 +90,7 @@ namespace MC3DSPluginFramework
         ~Player() override;
 
         // FUN_0x6065E8
-        void vFunc0x30() override;
+        void remove() override;
 
         // FUN_0x5FF364
         // +0x64
@@ -85,7 +103,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x5FF9A0
         // +0x7C
-        gstd::unique_ptr<SynchedEntityData::DataItem<int>> vFunc0x7C() override;
+        gstd::unique_ptr<Packet> getAddPacket() override;
 
         // FUN_0x5FEEDC
         // +0x80
@@ -122,7 +140,7 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x725F0C
-        void vFunc0x110() override;
+        bool isImmobile() override;
 
         // FUN_0x725F40
         // +0x120
@@ -139,7 +157,8 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x7272B4
-        void vFunc0x180() override;
+        // +0x180
+        bool isInvulnerableTo(const DamageSource &damage) override;
 
         // FUN_0x600CEC
         // +0x190
@@ -160,18 +179,24 @@ namespace MC3DSPluginFramework
         }
 
         // +0x1D4
-        int getEntityTypeId() override
+        int getEntityTypeId() const override
         {
-            return 0x13F;
+            return 0x13F;    // DAT_00726d20
         }
 
         // FUN_0x72741C
         // +0x1F0
-        void vFunc0x1F0() override;
+        int vFunc0x1F0() override
+        {
+            return 10;
+        }
 
         // FUN_0x727424
         // +0x1F4
-        void vFunc0x1F4() override;
+        int vFunc0x1F4() override
+        {
+            return mAbilities.getBool(Abilities::INVULNERABLE) ? 0 : 0x50;
+        }
 
         // FUN_0x602824
         void vFunc0x21C(int p1) override
@@ -222,7 +247,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x605D20
         // +0x29C
-        void damage(const DamageSource &source, int value, int p3, int p4) override;
+        bool hurt(const DamageSource &source, int damage) override;
 
         // FUN_0x606E80
         // +0x2A4
@@ -230,11 +255,11 @@ namespace MC3DSPluginFramework
 
         // FUN_0x604360
         // +0x2A8
-        void vFunc0x2A8() override;
+        void readAdditionalSaveData(CompoundTag *tag) override;
 
         // FUN_0x603754
         // +0x2AC
-        void vFunc0x2AC() override;
+        void addAdditionalSaveData(CompoundTag *tag) override;
 
         // FUN_0x605648
         void vFunc0x2E0() override;
@@ -265,7 +290,7 @@ namespace MC3DSPluginFramework
 
         // FUN_0x3F9044
         // +0x368
-        ItemInstance &getMainhandItem() override;
+        ItemInstance &getCarriedItem() override;
 
         // FUN_0x3F90CC
         // +0x36C
@@ -378,7 +403,8 @@ namespace MC3DSPluginFramework
         virtual void setPermissionsLevel(u8 set);
 
         // FUN_0x600340
-        virtual void vFunc0x4C4()
+        // +0x4C4
+        virtual void openContainer(const BlockPos &pos)
         {
             return;
         }
@@ -489,7 +515,8 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x604134
-        virtual void vFunc0x510();
+        // +0x510
+        virtual bool canOpenContainer();
 
         // FUN_0x0
         virtual void vFunc0x514() = 0;
@@ -501,7 +528,8 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x600040
-        virtual void vFunc0x51C()
+        // +0x51C
+        virtual void openInventory()
         {
             return;
         }
@@ -512,23 +540,21 @@ namespace MC3DSPluginFramework
             return;
         }
 
-        // FUN_0x0
         virtual void vFunc0x524() = 0;
-
-        // FUN_0x0
         virtual void vFunc0x528() = 0;
 
         // FUN_0x605434
-        virtual void vFunc0x52C()
+        // +0x52C
+        virtual void pushMessage(gstd::string str, const gstd::vector<const char *> *params)
         {
             return;
         }
 
-        // FUN_0x0
         virtual void vFunc0x530() = 0;
 
         // FUN_0x600D8C
-        virtual void vFunc0x534();
+        // +0x534
+        virtual void openBedScreen();
 
         // FUN_0x600818
         virtual void vFunc0x538();
@@ -546,9 +572,10 @@ namespace MC3DSPluginFramework
         }
 
         // FUN_0x726208
-        virtual int vFunc0x548()
+        // +0x548
+        virtual bool isLocalPlayer() const
         {
-            return 0;
+            return false;
         }
 
         // FUN_0x0
@@ -617,14 +644,9 @@ namespace MC3DSPluginFramework
             return;
         }
 
-        // FUN_0x6002DC
-        virtual void vFunc0x594();
-
-        // FUN_0x727698
-        virtual void vFunc0x598();
-
-        // FUN_0x7273FC
-        virtual void vFunc0x59C();
+        virtual void startCooldown(Item *item);
+        virtual int  getItemCooldownLeft(int type);
+        virtual bool isItemInCooldown(int type);
 
         // FUN_0x60251C
         virtual void vFunc0x5A0()
@@ -638,23 +660,28 @@ namespace MC3DSPluginFramework
     protected:
         // 0x9CBF88
 
-        u8                                     m0x1148;
-        u8                                     m0x1149;
-        u8                                     m0x114A;
-        int                                    mScore;    // +0x114C
-        float                                  m0x1150;
-        float                                  m0x1154;
-        u8                                     m0x1158;
-        gstd::string                           m0x115C;
-        Abilities                              mAbilities;    // +0x1160
-        int                                    m0x1180;
-        int                                    m0x1184;
-        int                                    m0x1188;
-        int                                    m0x118C;
-        int                                    m0x1190;
-        int                                    m0x1194;
-        int                                    m0x1198;
-        int                                    m0x119C;
+    public:
+        u8 m0x1148;
+
+    protected:
+        u8    m0x1149;
+        u8    m0x114A;
+        int   mScore;    // +0x114C
+        float m0x1150;
+        float m0x1154;
+        u8    m0x1158;
+
+    public:
+        u8 m0x1159;
+
+    protected:
+        gstd::string m0x115C;
+        Abilities    mAbilities;    // +0x1160
+
+    public:
+        NetworkIdentifier mClientId;    // +0x1180
+
+    protected:
         gstd::string                           m0x11A0;
         int                                    m0x11A4;
         int                                    m0x11A8;
@@ -672,7 +699,7 @@ namespace MC3DSPluginFramework
         int                                    m0x11D8;
         int                                    m0x11DC;
         int                                    m0x11E0;
-        int                                    m0x11E4;
+        PlayerChunkSource                     *mPlayerChunkSource;    // +0x11E4
         void                                  *m0x11E8;
         int                                    m0x11EC;
         BlockPos                               mBedPosition;    // +0x11F0
@@ -698,7 +725,7 @@ namespace MC3DSPluginFramework
         float                                  m0x1250;
         float                                  m0x1254;
         float                                  m0x1258;
-        BoxedPtr::Shared<gstd::type_unknown<>> m0x125C;
+        BoxedPtr::Shared<unknown_t<>>          mContainerManager;    // +0x125C
         gstd::unique_ptr<PlayerInventoryProxy> mPlayerInventoryProxy;    // +0x1264
         ItemInstance                           mMaps[32];    // +0x1268
         SkinRenderer_UnknownClass              m0x1868;
@@ -711,48 +738,55 @@ namespace MC3DSPluginFramework
         ItemInstance                           m0x18B4;
         int                                    m0x18E4;
         u16                                    mSleepTimer;    // +0x18E8
-        LoopbackPacketSender                  *mLoopbackPacketSender;    // +0x18EC
-        int                                    m0x18F0;
-        int                                    m0x18F4;
-        int                                    m0x18F8;
-        u8                                     m0x18FC;
-        u8                                     m0x18FD;
-        float                                  m0x1900;
-        int                                    m0x1904;
-        BoxedPtr::Shared<gstd::type_unknown<>> m0x1908;
-        gstd::unique_ptr<FillingContainer>     m0x1910;
-        int                                    m0x1914;
-        int                                    m0x1918;
-        int                                    m0x191C;
-        int                                    m0x1920;
-        int                                    m0x1924;
-        u8                                     m0x1928;
-        u8                                     m0x1929;
-        u8                                     m0x192A;
-        int                                    m0x192C;
-        int                                    m0x1930;
-        gstd::vector<gstd::type_unknown<>>     m0x1934;
-        int                                    m0x1940;
-        int                                    m0x1944;
-        int                                    m0x1948;
-        BlockPos                               mSpawnPosition;    // +0x194C
-        u8                                     mSpawnForced;    // +0x1958
-        u8                                     m0x1959;
-        u8                                     m0x195A;
-        float                                  m0x195C;
-        float                                  m0x1960;
-        float                                  m0x1964;
-        u8                                     m0x1968;
-        u8                                     mPlayerGameMode;    // +0x196C
-        int                                    mEnchantmentSeed;    // +0x1970
-        u8                                     mChunkRadius;    // +0x1974
-        int                                    mMapIndex;    // +0x1978
-        int                                    m0x197C;
-        int                                    m0x1980;
-        int                                    m0x1984;
-        gstd::vector<gstd::type_unknown<>>     m0x1988;
-        int                                    m0x1994;
-        int                                    m0x1998;
-        int                                    m0x199C;
+
+    public:
+        LoopbackPacketSender *mLoopbackPacketSender;    // +0x18EC
+
+    private:
+        int                                m0x18F0;
+        int                                m0x18F4;
+        int                                m0x18F8;
+        u8                                 m0x18FC;
+        u8                                 m0x18FD;
+        float                              m0x1900;
+        int                                m0x1904;
+        BoxedPtr::Shared<unknown_t<>>      m0x1908;
+        gstd::unique_ptr<FillingContainer> m0x1910;
+        int                                m0x1914;
+        int                                m0x1918;
+        int                                m0x191C;
+        int                                m0x1920;
+        int                                m0x1924;
+        u8                                 m0x1928;
+        u8                                 m0x1929;
+        u8                                 m0x192A;
+        int                                m0x192C;
+        int                                m0x1930;
+        gstd::vector<unknown_t<>>          m0x1934;
+        int                                m0x1940;
+        int                                m0x1944;
+        int                                m0x1948;
+        BlockPos                           mSpawnPosition;    // +0x194C
+        u8                                 mSpawnForced;    // +0x1958
+        u8                                 m0x1959;
+        u8                                 m0x195A;
+        float                              m0x195C;
+        float                              m0x1960;
+        float                              m0x1964;
+        u8                                 m0x1968;
+        int                                mPlayerGameMode;    // +0x196C
+        int                                mEnchantmentSeed;    // +0x1970
+        u8                                 mChunkRadius;    // +0x1974
+
+    public:
+        int mMapIndex;    // +0x1978
+    private:
+        int               m0x197C;
+        int               m0x1980;
+        int               m0x1984;
+        gstd::vector<int> mCooldowns;    // +0x1988
+        int               m0x1994;
+        int               m0x1998;
+        int               m0x199C;
     };
 }    // namespace MC3DSPluginFramework

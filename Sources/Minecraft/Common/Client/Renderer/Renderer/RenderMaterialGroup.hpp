@@ -18,7 +18,7 @@ namespace MC3DSPluginFramework
         RenderMaterial *_getMaterial(gstd::string name);
 
     private:
-        gstd::map<u32, RenderMaterial *> mMaterials;
+        gstd::multimap<u32, RenderMaterial *> mMaterials;
         //...
     };
 }    // namespace MC3DSPluginFramework

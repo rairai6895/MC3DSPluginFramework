@@ -32,7 +32,7 @@ namespace MC3DSPluginFramework
     void GuiElementContainer::Unknown5(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
         for (auto &c : mChildren)
-            if (c->Unknown17())
+            if (c->suppressOtherGUI())
                 c->Unknown5(minecraftGame, touchX, touchY);
     }
 
@@ -53,10 +53,10 @@ namespace MC3DSPluginFramework
 
     // FUN_0x3BF968
     // +0x28
-    bool GuiElementContainer::onTouchDown(MinecraftGame *minecraftGame, int touchX, int touchY)
+    bool GuiElementContainer::pointerPressed(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
         for (auto &c : mChildren)
-            if (c->onTouchDown(minecraftGame, touchX, touchY))
+            if (c->pointerPressed(minecraftGame, touchX, touchY))
                 return true;
 
         return false;
@@ -64,10 +64,10 @@ namespace MC3DSPluginFramework
 
     // FUN_0x3BFA40
     // +0x2C
-    bool GuiElementContainer::onTouchRelease(MinecraftGame *minecraftGame, int touchX, int touchY)
+    bool GuiElementContainer::pointerReleased(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
         for (auto &c : mChildren)
-            if (c->onTouchRelease(minecraftGame, touchX, touchY))
+            if (c->pointerReleased(minecraftGame, touchX, touchY))
                 return true;
 
         return false;
@@ -75,46 +75,46 @@ namespace MC3DSPluginFramework
 
     // FUN_0x3BFAE4
     // +0x30
-    void GuiElementContainer::Unknown9(MinecraftGame *minecraftGame, int touchX, int touchY)
+    void GuiElementContainer::focusedMouseClicked(MinecraftGame *minecraftGame, int touchX, int touchY)
     {
         for (auto &c : mChildren)
-            if (c->Unknown17())
-                c->Unknown9(minecraftGame, touchX, touchY);
+            if (c->suppressOtherGUI())
+                c->focusedMouseClicked(minecraftGame, touchX, touchY);
     }
 
     // FUN_0x3BFB90
     // +0x34
-    void GuiElementContainer::Unknown10(MinecraftGame *minecraftGame, int x, int y)
+    void GuiElementContainer::focusedMouseReleased(MinecraftGame *minecraftGame, int x, int y)
     {
         for (auto &c : mChildren)
-            if (c->Unknown17())
-                c->Unknown10(minecraftGame, x, y);
+            if (c->suppressOtherGUI())
+                c->focusedMouseReleased(minecraftGame, x, y);
     }
 
     // FUN_0x3BFB4C
     // +0x3C
-    void GuiElementContainer::Unknown12(MinecraftGame *minecraftGame, int p2)
+    void GuiElementContainer::handleButtonRelease(MinecraftGame *minecraftGame, int p2)
     {
         for (auto &c : mChildren)
-            c->Unknown12(minecraftGame, p2);
+            c->handleButtonRelease(minecraftGame, p2);
     }
 
     // FUN_0x3BF91C
     // +0x40
-    void GuiElementContainer::Unknown13(MinecraftGame *minecraftGame, int x, int y)
+    void GuiElementContainer::handleTextChar(MinecraftGame *minecraftGame, const gstd::string &p1, bool p2)
     {
         for (auto &c : mChildren)
-            c->Unknown13(minecraftGame, x, y);
+            c->handleTextChar(minecraftGame, p1, p2);
     }
 
     // FUN_0x3BF8C0
     // +0x48
-    bool GuiElementContainer::onBack(MinecraftGame *minecraftGame, int p2)
+    bool GuiElementContainer::backPressed(MinecraftGame *minecraftGame, int p2)
     {
         bool res = false;
 
         for (auto &c : mChildren)
-            if (c->onBack(minecraftGame, p2))
+            if (c->backPressed(minecraftGame, p2))
                 res = true;
 
         return res;
@@ -122,10 +122,10 @@ namespace MC3DSPluginFramework
 
     // FUN_0x3BFA9C
     // +0x54
-    bool GuiElementContainer::Unknown17()
+    bool GuiElementContainer::suppressOtherGUI()
     {
         for (auto &c : mChildren)
-            if (c->Unknown17())
+            if (c->suppressOtherGUI())
                 return true;
 
         return false;
@@ -133,7 +133,7 @@ namespace MC3DSPluginFramework
 
     // FUN_0x6FEF00
     // +0x7C
-    bool GuiElementContainer::Unknown25()
+    bool GuiElementContainer::hasChildren()
     {
         return true;
     }
@@ -142,8 +142,7 @@ namespace MC3DSPluginFramework
     // +0x80
     void GuiElementContainer::addChild(BoxedPtr::Shared<GuiElement> element, bool p2)
     {
-        if (!(std::find(mChildren.begin(), mChildren.end(), element) == mChildren.end()))
-            LOG("The element is already a child", std::find(mChildren.begin(), mChildren.end(), element) == mChildren.end(), 0);
+        ASSERT(std::find(mChildren.begin(), mChildren.end(), element) == mChildren.end(), "The element is already a child");
 
         element->mX += this->mX;
         element->mY += this->mY;
